@@ -10,6 +10,7 @@ import { getSchemaSpec } from '../spec'
 import type { DocMark, DocNode } from '../types'
 import { escapeAttr, escapeText } from './escape'
 import { flavourRules, type HtmlOptions } from './flavour'
+import type { SourceMap } from './parse'
 import { isAllowedUri } from './uri'
 
 type Attrs = [name: string, value: unknown][]
@@ -85,7 +86,10 @@ function markOpen(mark: DocMark): string {
       return `<a${attrString(merge(LINK_DEFAULTS, own))}>`
     }
     case 'textStyle':
-      return `<span${a.color ? attrString([['style', `color: ${a.color}`]]) : ''}>`
+      // color "" is what the web parses from a styled span without a colour
+      // (font-family, pasted text). getHTML writes a bare <span>, which loses
+      // the mark; style="" keeps it, so the web reads the note as before.
+      return `<span${a.color ? attrString([['style', `color: ${a.color}`]]) : a.color === '' ? ' style=""' : ''}>`
     case 'bold': return '<strong>'
     case 'code': return '<code>'
     case 'italic': return '<em>'
@@ -111,7 +115,10 @@ const MARK_TAG: Record<string, string> = {
 
 const sameMark = (a: DocMark, b: DocMark) => a.type === b.type && JSON.stringify(a.attrs ?? {}) === JSON.stringify(b.attrs ?? {})
 
-export type ToHTMLOptions = HtmlOptions
+export interface ToHTMLOptions extends HtmlOptions {
+  /** From fromHTMLWithSource: unchanged top-level blocks are written as their original markup. */
+  source?: SourceMap | null
+}
 
 /**
  * The HTML the web editor stores for `doc` (getHTML()). Throws
@@ -242,5 +249,43 @@ export function toHTML(doc: DocNode, options: ToHTMLOptions = {}): string {
     }
   }
 
+  if (options.source && root.type === 'doc') return withSource(root, options.source, node)
   return node(root)
+}
+
+/**
+ * Walks the top-level blocks: a run of blocks equal to the nodes a source
+ * chunk produced is written as that chunk's original markup; anything else
+ * (edited, added) is serialised. Chunks are only reused in order.
+ */
+function withSource(doc: DocNode, source: SourceMap, render: (n: DocNode) => string): string {
+  const blocks = doc.content ?? []
+  const key = (nodes: DocNode[]) => JSON.stringify(nodes)
+  const chunkKeys = source.chunks.map(c => key(c.nodes.map(n => normalize(n))))
+  let out = ''
+  let next = 0 // first chunk not yet used
+  let pendingEmpty = '' // node-less chunks (whitespace, comments) since the last used chunk
+  let j = 0
+  while (j < blocks.length) {
+    let used = -1
+    for (let k = next; k < source.chunks.length; k++) {
+      const len = source.chunks[k].nodes.length
+      if (len && j + len <= blocks.length && chunkKeys[k] === key(blocks.slice(j, j + len))) {
+        used = k
+        break
+      }
+    }
+    if (used === -1) {
+      out += render(blocks[j])
+      j++
+      continue
+    }
+    for (let k = next; k < used; k++) if (!source.chunks[k].nodes.length) pendingEmpty += source.chunks[k].html
+    out += pendingEmpty + source.chunks[used].html
+    pendingEmpty = ''
+    j += source.chunks[used].nodes.length
+    next = used + 1
+  }
+  for (let k = next; k < source.chunks.length; k++) if (!source.chunks[k].nodes.length) out += source.chunks[k].html
+  return out
 }

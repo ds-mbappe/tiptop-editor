@@ -12,6 +12,12 @@ export const DEFAULT_FLAVOUR: TiptapFlavour = '3.22'
 export interface HtmlOptions extends SchemaOptions {
   /** Which web editor to match. Default: '3.22', MultiMagic web in production. */
   tiptap?: TiptapFlavour
+  /**
+   * fromHTML only. Keep elements the web drops on load (RAW_TAGS) as
+   * mobile-only rawBlock / rawInline nodes holding their exact source, which
+   * toHTML writes back unchanged. Off by default, so fromHTML equals the web.
+   */
+  preserveUnknown?: boolean
 }
 
 export interface FlavourRules {

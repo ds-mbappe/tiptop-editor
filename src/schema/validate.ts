@@ -1,3 +1,4 @@
+import { isRawType } from './raw'
 import { compileContent, type ContentMatcher } from './content'
 import { getSchemaSpec, marksExclude, type MarkTypeSpec, type NodeTypeSpec, type SchemaOptions } from './spec'
 import type { DocNode, ValidationIssue, ValidationResult } from './types'
@@ -22,7 +23,12 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
  * strips anything: unknown content must survive any editor that does not
  * understand it.
  */
-export function validate(doc: unknown, options: SchemaOptions = {}): ValidationResult {
+export interface ValidateOptions extends SchemaOptions {
+  /** Accept the mobile-only rawBlock / rawInline nodes (a doc from fromHTML with preserveUnknown). */
+  allowRaw?: boolean
+}
+
+export function validate(doc: unknown, options: ValidateOptions = {}): ValidationResult {
   const spec = getSchemaSpec(options)
   const key = options.comments ? 'c' : 'p'
   const nodesByName = new Map(spec.nodes.map(n => [n.name, n]))
@@ -36,7 +42,11 @@ export function validate(doc: unknown, options: SchemaOptions = {}): ValidationR
     }
     const n = node as DocNode
     const nodeSpec = nodesByName.get(n.type)
-    if (!nodeSpec) {
+    if (!nodeSpec && options.allowRaw && isRawType(n.type)) {
+      if (typeof n.attrs?.html !== 'string') {
+        issues.push({ code: 'invalid_attr_value', severity: 'error', path, type: n.type, attr: 'html', message: `"${n.type}" needs a string "html".` })
+      }
+    } else if (!nodeSpec) {
       issues.push({ code: 'unknown_node', severity: 'error', path, type: n.type, message: `Unknown node type "${n.type}".` })
     } else {
       for (const [attr, value] of Object.entries(n.attrs ?? {})) {

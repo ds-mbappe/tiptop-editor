@@ -7,6 +7,7 @@
 import { Schema, type AttributeSpec, type MarkSpec, type NodeSpec, type TagParseRule, type ParseRule } from 'prosemirror-model'
 import { getSchemaSpec } from '../spec'
 import { flavourRules, DEFAULT_FLAVOUR, type HtmlOptions } from './flavour'
+import { RAW_BLOCK, RAW_INLINE, RAW_TAGS } from '../raw'
 import type { DomElement } from './dom'
 import { isAllowedUri } from './uri'
 
@@ -222,7 +223,7 @@ const cache = new Map<string, Schema>()
 
 /** The web editor's ProseMirror schema, parse rules included. */
 export function webSchema(options: HtmlOptions = {}): Schema {
-  const key = `${options.comments ? 'c' : 'p'}:${options.tiptap ?? DEFAULT_FLAVOUR}`
+  const key = `${options.comments ? 'c' : 'p'}:${options.tiptap ?? DEFAULT_FLAVOUR}:${options.preserveUnknown ? 'raw' : ''}`
   const flavour = flavourRules(options)
   const hit = cache.get(key)
   if (hit) return hit
@@ -261,6 +262,23 @@ export function webSchema(options: HtmlOptions = {}): Schema {
       ...(m.name === 'link' ? { inclusive: true } : {}),
       parseDOM: (MARK_RULES[m.name] ?? []).map(r => withAttrs(r, parsers)),
     }
+  }
+
+  if (options.preserveUnknown) {
+    const rawAttrs = { html: { default: '' }, tag: { default: '' } }
+    const rawRule = (priority: number, context?: string): TagParseRule[] => RAW_TAGS.map(tag => ({
+      tag,
+      priority,
+      ...(context ? { context } : {}),
+      getAttrs: (dom: HTMLElement) => {
+        const el = dom as unknown as El
+        return { html: el.rawSource ?? '', tag: el.localName }
+      },
+    }))
+    // Inside a text block the element stays inline, at its place in the text;
+    // anywhere else it is a block of its own.
+    nodes[RAW_INLINE] = { inline: true, group: 'inline', atom: true, attrs: rawAttrs, parseDOM: rawRule(61, 'paragraph/|heading/') }
+    nodes[RAW_BLOCK] = { group: 'block', atom: true, attrs: rawAttrs, parseDOM: rawRule(60) }
   }
 
   const schema = new Schema({ topNode: 'doc', nodes, marks })

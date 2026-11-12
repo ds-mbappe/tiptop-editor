@@ -12,7 +12,12 @@
       "import": "./dist/tiptop-editor.es.js",
       "require": "./dist/tiptop-editor.umd.js"
     },
-    "./dist/tiptop-editor.css": "./dist/tiptop-editor.css"
+    "./dist/tiptop-editor.css": "./dist/tiptop-editor.css",
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "import": "./dist/schema/index.js",
+      "require": "./dist/schema/index.cjs"
+    }
   },
   "files": [
     "dist"
@@ -30,11 +35,12 @@
     "dev": "vite",
     "clean": "rm -rf dist",
     "preview": "vite preview",
-    "build": "npm run clean && vite build",
+    "build": "npm run clean && vite build && npm run build:schema",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:schema": "vite build -c vite.schema.config.ts"
   },
   "keywords": [
     "tiptap",

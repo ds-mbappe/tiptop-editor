@@ -128,6 +128,8 @@ export class DomElement extends DomNode {
   /** Attribute names lowercased, in source order. */
   readonly attrs: [string, string][]
   private styleCache: DomStyle | null = null
+  /** The element's exact markup in the input, set by fromHTML for raw elements. */
+  rawSource?: string
   /** Source offsets of the whole element in the input, end exclusive (-1 when implied). */
   start = -1
   end = -1
@@ -412,9 +414,16 @@ function* tokenize(html: string): Generator<Token> {
 
 // --------------------------------------------------------- tree builder
 
-/** Parses an HTML fragment the way a browser fills `<body>`. */
+/**
+ * Parses an HTML fragment the way a browser fills `<body>`. Element offsets
+ * (start / end) index `normalizeSource(html)`.
+ */
+export function normalizeSource(html: string): string {
+  return html.replace(/\r\n?/g, '\n').replace(/\0/g, '\ufffd')
+}
+
 export function parseHTMLFragment(html: string): DomElement {
-  const source = html.replace(/\r\n?/g, '\n').replace(/\0/g, '\ufffd')
+  const source = normalizeSource(html)
   const body = new DomElement('body')
   body.start = 0
   body.end = source.length
