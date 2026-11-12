@@ -165,3 +165,33 @@ Read from the npm tarballs and the GitHub repos; no device run yet. The app runs
 If B fails 1 or 2, we go with C.
 
 **What we build in every case:** the slash / insert menu, the raw-HTML "view on web" cards, the image upload (`POST /api/v1/images` → imageUploader with `uploading: false, selectMedia: false`), the local draft, and the codec glue.
+
+## 10. Phase 1 status (notes-editor, 2026-11-12, evening)
+
+**Built in `src/schema/`, with no React, DOM or Tiptap runtime (`purity.test.ts`); depends only on `prosemirror-model`:**
+- `toHTML(doc)`: writes what the web's `getHTML()` writes. Styles are kept as browsers keep them.
+- `fromHTML(html)`: parses stored HTML with ProseMirror's own DOMParser, running on a pure DOM (`html/dom.ts`) with the web's parse rules (`html/rules.ts`).
+- `preserveUnknown`: legacy `<img>`/`<iframe>`/… become mobile-only `rawBlock`/`rawInline` nodes that keep their exact source.
+- `fromHTMLWithSource` + `toHTML({ source })`: unedited top-level blocks are written back byte for byte, and an edit rewrites only the blocks it touched.
+- A flavour option covers the two measured Tiptap differences: `'3.22'` (MultiMagic web today, the default) and `'3.33'` (after a tiptop 3.x bump). One is table cell spans, the other is how a highlight colour is parsed.
+
+**Oracle tests.** Each runs on two stacks: this repo's Tiptap 3.33.1 and MultiMagic's production Tiptap 3.22.5, the latter through a vitest alias, with a stack test proving the versions.
+- Synthetic documents: valid against the schema, byte-equal to `getHTML()`, and loaded by the web as its own HTML.
+- 22 HTML fixtures (legacy, server-written, 2.3.1 output, pasted styles, whitespace, CRLF): equal to the web parse.
+- The source map: no edit gives the same bytes; edits, deletions, insertions and moves behave as expected.
+- Raw nodes: the web reads the result exactly as it read the original.
+
+**Real corpus.** All 770 stored dev notes and pages, kept outside the repo (`SCHEMA_CORPUS_DIR`), on the production stack:
+- the pure DOM equals the browser DOM for 770 of 770;
+- `fromHTML` equals the web parse for 770 of 770;
+- with the source map, no edit gives the same bytes for all 613 notes without CRLF.
+
+The 157 notes with CRLF failed only because the map gave up on `\r`; that is fixed in 3c3f46d, and the re-run is pending.
+
+**Not run yet (box RAM was reserved for the Contacts device QA):**
+- the fast-check property tests (`property.oracle.test.ts`);
+- the CRLF re-run on the corpus;
+- the edit-on-every-document corpus test;
+- the schema build (`npm run build:schema`).
+
+**Shipping to mobile:** `scripts/vendor-schema.mjs <dest>` copies the source along with a `SOURCE.md` of sha256 hashes. The mobile repo checks those hashes in a Jest test.
