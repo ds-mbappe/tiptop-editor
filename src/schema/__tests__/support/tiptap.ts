@@ -6,6 +6,15 @@ import CommentMark from '../../../extensions/comment/CommentMark'
 import NodeCommentExtension from '../../../extensions/comment/NodeCommentExtension'
 import type { DocNode } from '../../types'
 
+// jsdom has no layout: Range has no getClientRects. The slash-command menu
+// measures the caret when a loaded text contains "/", which then rejects
+// outside any test. Empty rects are enough for a headless editor.
+if (typeof Range !== 'undefined' && !Range.prototype.getClientRects) {
+  const rect = () => ({ x: 0, y: 0, width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0, toJSON: () => ({}) })
+  Range.prototype.getClientRects = (() => Object.assign([], { item: () => null })) as never
+  Range.prototype.getBoundingClientRect = rect as never
+}
+
 let plain: Editor | null = null
 let withComments: Editor | null = null
 

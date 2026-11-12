@@ -50,22 +50,25 @@ describe.skipIf(!corpusDir)(`real corpus (${STACK})`, () => {
     expect(failures.slice(0, 3)).toEqual([])
   })
 
-  it('an edit: the web reads exactly the edited document', { timeout: LONG }, () => {
-    const appendX = (n: DocNode): boolean => {
-      if (n.type === 'text' && n.text) { n.text += ' x'; return true }
-      return (n.content ?? []).some(appendX)
-    }
-    const failures = compare('edit', docs.flatMap(d => {
-      const { doc, source } = fromHTMLWithSource(d.html, { tiptap, preserveUnknown: true })
+  // One test per document for the slow checks: a long synchronous loop keeps
+  // the worker from answering vitest and fails the run with an RPC timeout.
+  const appendX = (n: DocNode): boolean => {
+    if (n.type === 'text' && n.text) { n.text += ' x'; return true }
+    return (n.content ?? []).some(appendX)
+  }
+
+  describe('an edit: the web reads exactly the edited document', () => {
+    it.each(docs.map(d => [d.id, d.html]))('%s', (_id, html) => {
+      const { doc, source } = fromHTMLWithSource(html, { tiptap, preserveUnknown: true })
       const edited: DocNode = JSON.parse(JSON.stringify(doc))
-      if (!appendX(edited)) return []
-      return [[d.id, JSON.stringify(webLoad(toHTML(edited, { tiptap, source }))), JSON.stringify(webLoad(toHTML(edited, { tiptap })))] as [string, string, string]]
-    }))
-    expect(failures.slice(0, 3)).toEqual([])
+      if (!appendX(edited)) return
+      expect(webLoad(toHTML(edited, { tiptap, source }))).toEqual(webLoad(toHTML(edited, { tiptap })))
+    })
   })
 
-  it('no edit, no change: the web loads toHTML(fromHTML(html)) as it loads html', { timeout: LONG }, () => {
-    const failures = compare('round-trip', docs.map(d => [d.id, JSON.stringify(webLoad(toHTML(fromHTML(d.html, { tiptap, preserveUnknown: true }), { tiptap }))), JSON.stringify(webLoad(d.html))] as [string, string, string]))
-    expect(failures.slice(0, 3)).toEqual([])
+  describe('no edit, no change: the web loads toHTML(fromHTML(html)) as it loads html', () => {
+    it.each(docs.map(d => [d.id, d.html]))('%s', (_id, html) => {
+      expect(webLoad(toHTML(fromHTML(html, { tiptap, preserveUnknown: true }), { tiptap }))).toEqual(webLoad(html))
+    })
   })
 })
