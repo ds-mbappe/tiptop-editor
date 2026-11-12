@@ -110,7 +110,14 @@ const MARK_TAG: Record<string, string> = {
 
 const sameMark = (a: DocMark, b: DocMark) => a.type === b.type && JSON.stringify(a.attrs ?? {}) === JSON.stringify(b.attrs ?? {})
 
-export interface ToHTMLOptions extends SchemaOptions {}
+export interface ToHTMLOptions extends SchemaOptions {
+  /**
+   * Leave out colspan="1" / rowspan="1" on table cells, as Tiptap ≥ 3.2x's
+   * TableKit does. Default false: MultiMagic web today (tiptop 2.3.1, Tiptap
+   * 3.22.5) writes them on every cell (measured, and in the stored notes).
+   */
+  omitDefaultCellSpans?: boolean
+}
 
 /**
  * The HTML the web editor stores for `doc` (getHTML()). Throws
@@ -119,6 +126,7 @@ export interface ToHTMLOptions extends SchemaOptions {}
  */
 export function toHTML(doc: DocNode, options: ToHTMLOptions = {}): string {
   const comments = Boolean(options.comments)
+  const omitSpans = Boolean(options.omitDefaultCellSpans)
   const spec = getSchemaSpec(options)
   const known = new Set(spec.nodes.map(n => n.name))
   const knownMarks = new Set(spec.marks.map(m => m.name))
@@ -152,9 +160,10 @@ export function toHTML(doc: DocNode, options: ToHTMLOptions = {}): string {
     const a = n.attrs ?? {}
     const colwidth = Array.isArray(a.colwidth) ? a.colwidth.join(',') : a.colwidth
     const align = ['left', 'right', 'center'].includes(a.align as string) ? a.align : null
+    const isOne = (v: unknown) => v === 1 || v === '1'
     const attrs: Attrs = [
-      ['colspan', a.colspan === 1 || a.colspan === '1' ? null : a.colspan],
-      ['rowspan', a.rowspan === 1 || a.rowspan === '1' ? null : a.rowspan],
+      ['colspan', omitSpans && isOne(a.colspan) ? null : a.colspan],
+      ['rowspan', omitSpans && isOne(a.rowspan) ? null : a.rowspan],
       ['colwidth', colwidth],
     ]
     if (align) attrs.push(['style', `text-align: ${align}`])

@@ -4,7 +4,9 @@
 import { describe, expect, it } from 'vitest'
 import { normalize, toHTML, validate, type DocNode } from '../index'
 import { hasEmoji, jsonFixtures } from './support/fixtures'
-import { canonicalHTML, webHTML, webLoad } from './support/tiptap'
+import { STACK, canonicalHTML, webHTML, webLoad } from './support/tiptap'
+
+const opts = { omitDefaultCellSpans: STACK === 'next' }
 
 const synthetic = jsonFixtures('synthetic')
 
@@ -16,13 +18,13 @@ describe('toHTML against the web editor', () => {
   // Some JSON does not survive the web's own HTML round-trip (a plain
   // highlight comes back with color ""), so the reference is the web's HTML.
   it.each(synthetic)('%s: the web loads toHTML(doc) as it loads its own getHTML()', (_name, doc) => {
-    expect(webLoad(canonicalHTML(toHTML(doc)))).toEqual(webLoad(canonicalHTML(webHTML(doc))))
+    expect(webLoad(canonicalHTML(toHTML(doc, opts)))).toEqual(webLoad(canonicalHTML(webHTML(doc))))
   })
 
   it.each(synthetic.filter(([, doc]) => !hasEmoji(doc)))('%s: toHTML(doc) is byte-equal to getHTML()', (_name, doc) => {
     // Input is the doc as the web holds it after load: the web also fixes tables
     // (column widths) on load, which is not toHTML's job.
-    expect(canonicalHTML(toHTML(webLoad(doc)))).toEqual(canonicalHTML(webHTML(doc)))
+    expect(canonicalHTML(toHTML(webLoad(doc), opts))).toEqual(canonicalHTML(webHTML(doc)))
   })
 
   it('accepts a normalized doc and a sparse one alike', () => {

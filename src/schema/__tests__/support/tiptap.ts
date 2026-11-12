@@ -47,3 +47,6 @@ export function canonicalHTML(html: string): string {
   })
   return template.innerHTML
 }
+
+/** Which Tiptap the oracle runs on: "web-prod" (MultiMagic's) or "next" (this repo's). */
+export const STACK = process.env.TIPTAP_STACK ?? 'next'
