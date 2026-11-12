@@ -131,3 +131,37 @@ A new entry point `tiptop-editor/schema` (or a separate package `@multimagic/doc
 **Mark exclusions matter.** `code` excludes every other mark. A JSON doc can hold code+bold, but the web drops the bold as soon as it goes through HTML (measured). The schema must carry `excludes`, and the mobile editor must not create such pairs.
 
 **Shipping the schema to mobile.** There is no writable remote yet, and a `file:../tiptop-editor` dependency breaks EAS builds. Mobile vendors the TS source of `src/schema/` (relative imports only, a test enforces it) into `src/vendor/tiptop-schema/`. A `SOURCE.md` there records the tiptop commit and a sha256 of each file. Once `Hama99o/tiptop-editor` exists, this switches to a git dependency on `tiptop-editor/schema`.
+
+## 9. Native editing engine: evaluation (notes-editor, 2026-11-12)
+
+Read from the npm tarballs and the GitHub repos; no device run yet. The app runs Expo 57, RN 0.86.3, New Architecture, 4 Android ABIs.
+
+| | A. react-native-enriched-html 1.2.0 | B. @apollohg/react-native-rich-text-editor 2.2.3 | C. Our own blocks |
+|---|---|---|---|
+| Note | Software Mansion | The successor of `@apollohg/react-native-prose-editor`, renamed after 1.0.3 (same repo) | — |
+| Licence, team | MIT; 25 contributors, 564 commits, release 2026-10-28 | Apache-2.0; **1 real contributor** (947 of 948 commits); repo created 2026-03; breaking changes every few weeks | ours |
+| Fits our app | RN ≥ 0.82, New Arch only | Expo module + config plugin; its devDeps are Expo 57 / RN 0.86.2; prebuilt Rust `.so` and xcframework, so no Rust on EAS | yes |
+| Document model | flat: one attributed string per input | tree, ProseMirror-like; schema declared in JS; Tiptap preset with our node names | our tree (the codec) |
+| Unknown HTML | **dropped** (TagSoup / gumbo allow-list) | kept as opaque nodes; block atoms rendered by our own React component | kept (raw cards) |
+| Losses against our schema | nested lists, `ol start/type`, sub/sup, highlight color, code `language`, hr, tables, imageUploader attrs, quote holding lists | justify align; highlight/sub/sup are stored but **not drawn in the editor**; inline emoji | none |
+| Undo | no API | yes, in the Rust core | build it |
+| Android size | under 1 MB (estimate) | arm64 .so 8.1 MB (3.5 MB gz); universal APK with 4 ABIs about +33 MB | 0 |
+
+**Verdict.**
+- **A is out** as the engine. It loses too much of the schema, and any table, rule or raw card would have to split the note into several inputs. That cross-input selection and merging is the hard part of C anyway.
+- **B is the only engine whose tree and names match ours.** It brings undo, tasks, nested lists, tables and atoms for our cards. Our codec stays the guarantee by talking JSON (not HTML) to it: tiptop's exact HTML is not B's.
+  - Risks: a bus factor of one, fast churn, about +3.5 MB per ABI, highlight/sub/sup not drawn while editing.
+  - If we choose B: pin the exact version, build release for arm64 and v7a only, and add a codec ↔ B JSON round-trip test in the mobile repo.
+- **C stays the fallback architecture.** The block model is the phase-3 design in any case: one block per top-level node, with read-only cards. Under C, each text block is a TextInput with mark spans, and we write undo, selection and IME handling ourselves.
+
+**Next step: a device spike of B, approved by the supervisor first (emulator time).** The checklist:
+1. ~20 real notes round-trip, tiptop HTML → codec → JSON → B → JSON → codec → HTML, diffed against the original.
+2. IME: Gboard swipe, Samsung keyboard, iOS dictation, Pashto RTL.
+3. A long note: typing and scrolling speed.
+4. An atom card inside a list and inside a table.
+5. The APK/AAB size, measured.
+6. Whether highlight can be drawn (a `mark` tag, or textStyle with a background colour).
+
+If B fails 1 or 2, we go with C.
+
+**What we build in every case:** the slash / insert menu, the raw-HTML "view on web" cards, the image upload (`POST /api/v1/images` → imageUploader with `uploading: false, selectMedia: false`), the local draft, and the codec glue.
