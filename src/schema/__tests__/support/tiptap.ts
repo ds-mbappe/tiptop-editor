@@ -1,0 +1,35 @@
+// Test-only harness: a headless Tiptap editor with the exact extensions the
+// web mounts. Needs the jsdom environment.
+import { Editor, type Extensions } from '@tiptap/core'
+import { createDefaultExtensions } from '../../../components/editor/createDefaultExtensions'
+import CommentMark from '../../../extensions/comment/CommentMark'
+import NodeCommentExtension from '../../../extensions/comment/NodeCommentExtension'
+import type { DocNode } from '../../types'
+
+let plain: Editor | null = null
+let withComments: Editor | null = null
+
+function extensions(comments: boolean): Extensions {
+  const base = createDefaultExtensions({})
+  return comments ? [...base, CommentMark, NodeCommentExtension] : base
+}
+
+/** One shared editor per profile: building one per test is slow. */
+export function webEditor(comments = false): Editor {
+  if (comments) return (withComments ??= new Editor({ extensions: extensions(true) }))
+  return (plain ??= new Editor({ extensions: extensions(false) }))
+}
+
+/** What the web gets after loading `content` (JSON or HTML) and calling getJSON(). */
+export function webLoad(content: DocNode | string, comments = false): DocNode {
+  const editor = webEditor(comments)
+  editor.commands.setContent(content as never, { emitUpdate: false })
+  return editor.getJSON() as DocNode
+}
+
+/** What the web stores: getHTML() after loading `content`. */
+export function webHTML(content: DocNode | string, comments = false): string {
+  const editor = webEditor(comments)
+  editor.commands.setContent(content as never, { emitUpdate: false })
+  return editor.getHTML()
+}

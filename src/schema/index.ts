@@ -6,6 +6,7 @@ export {
   NODE_NAMES,
   MARK_NAMES,
   getSchemaSpec,
+  marksExclude,
 } from './spec'
 export type { AttrSpec, NodeTypeSpec, MarkTypeSpec, SchemaSpec, SchemaOptions } from './spec'
 export { validate } from './validate'

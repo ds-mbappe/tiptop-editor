@@ -104,6 +104,22 @@ describe('validate', () => {
     ])
   })
 
+  it('reports a mark next to code, which excludes every other mark (lost on the web after HTML)', () => {
+    const input = doc({ type: 'paragraph', content: [{ type: 'text', text: 'x', marks: [{ type: 'bold' }, { type: 'code' }] }] })
+    const result = validate(input)
+    expect(result.valid).toBe(false)
+    expect(result.issues).toEqual([
+      expect.objectContaining({ code: 'mark_excluded', severity: 'error', path: [0, 0], type: 'code' }),
+    ])
+  })
+
+  it('reports the same mark type twice on one text node', () => {
+    const input = doc({ type: 'paragraph', content: [{ type: 'text', text: 'x', marks: [{ type: 'bold' }, { type: 'bold' }] }] })
+    expect(validate(input).issues).toEqual([
+      expect.objectContaining({ code: 'mark_excluded', path: [0, 0], type: 'bold' }),
+    ])
+  })
+
   it('reports a malformed root', () => {
     expect(validate(null).issues[0].code).toBe('not_a_node')
     expect(validate({ type: 'paragraph' }).issues[0].code).toBe('invalid_root')

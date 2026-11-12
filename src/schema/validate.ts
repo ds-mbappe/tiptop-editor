@@ -1,5 +1,5 @@
 import { compileContent, type ContentMatcher } from './content'
-import { getSchemaSpec, type NodeTypeSpec, type SchemaOptions } from './spec'
+import { getSchemaSpec, marksExclude, type MarkTypeSpec, type NodeTypeSpec, type SchemaOptions } from './spec'
 import type { DocNode, ValidationIssue, ValidationResult } from './types'
 
 const matchers = new Map<string, ContentMatcher>()
@@ -63,6 +63,7 @@ export function validate(doc: unknown, options: SchemaOptions = {}): ValidationR
       }
     }
 
+    const seen: MarkTypeSpec[] = []
     for (const mark of Array.isArray(n.marks) ? n.marks : []) {
       if (!isObject(mark) || typeof mark.type !== 'string') continue
       const markSpec = marksByName.get(mark.type)
@@ -70,6 +71,11 @@ export function validate(doc: unknown, options: SchemaOptions = {}): ValidationR
         issues.push({ code: 'unknown_mark', severity: 'error', path, type: mark.type, message: `Unknown mark type "${mark.type}".` })
         continue
       }
+      const clash = seen.find(other => marksExclude(other, markSpec))
+      if (clash) {
+        issues.push({ code: 'mark_excluded', severity: 'error', path, type: markSpec.excludes === '_' || clash.excludes !== '_' ? markSpec.name : clash.name, message: `Marks "${clash.name}" and "${markSpec.name}" cannot share a node; the web keeps only one after HTML.` })
+      }
+      seen.push(markSpec)
       for (const attr of Object.keys(isObject(mark.attrs) ? mark.attrs : {})) {
         if (!markSpec.attrs[attr]) {
           issues.push({ code: 'unknown_attr', severity: 'warning', path, type: mark.type, attr, message: `Unknown attribute "${attr}" on mark "${mark.type}".` })

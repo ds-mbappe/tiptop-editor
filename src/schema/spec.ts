@@ -35,11 +35,18 @@ export interface NodeTypeSpec {
   inline?: boolean
   /** ProseMirror `marks`; '' means no marks are allowed inside. */
   marks?: string
+  /** Code content: whitespace is kept as written (codeBlock). */
+  code?: boolean
   attrs: Record<string, AttrSpec>
 }
 
 export interface MarkTypeSpec {
   name: string
+  /**
+   * ProseMirror `excludes`. Left out: the mark only excludes itself (no two
+   * marks of one type on a node). '_' excludes every other mark (code).
+   */
+  excludes?: string
   attrs: Record<string, AttrSpec>
 }
 
@@ -94,7 +101,7 @@ const BASE_NODES: NodeTypeSpec[] = [
   { name: 'taskItem', content: 'paragraph+', attrs: { checked: { default: false, values: [true, false] } } },
   { name: 'taskList', group: 'block list', content: 'taskItem+', attrs: {} },
   { name: 'horizontalRule', group: 'block', attrs: {} },
-  { name: 'codeBlock', group: 'block', content: 'text*', marks: '', attrs: { language: { default: null } } },
+  { name: 'codeBlock', group: 'block', content: 'text*', marks: '', code: true, attrs: { language: { default: null } } },
   { name: 'emoji', group: 'inline', inline: true, attrs: { name: { default: null } } },
   { name: 'table', group: 'block', content: 'tableRow+', attrs: {} },
   { name: 'tableCell', content: 'block+', attrs: CELL_ATTRS },
@@ -133,7 +140,7 @@ const BASE_MARKS: MarkTypeSpec[] = [
   },
   { name: 'textStyle', attrs: { color: { default: null } } },
   { name: 'bold', attrs: {} },
-  { name: 'code', attrs: {} },
+  { name: 'code', excludes: '_', attrs: {} },
   { name: 'italic', attrs: {} },
   { name: 'strike', attrs: {} },
   { name: 'underline', attrs: {} },
@@ -168,3 +175,10 @@ export function getSchemaSpec(options: SchemaOptions = {}): SchemaSpec {
 export const NODE_NAMES: readonly string[] = BASE_NODES.map(n => n.name)
 /** Mark names of the default profile, in rank order. */
 export const MARK_NAMES: readonly string[] = BASE_MARKS.map(m => m.name)
+
+/** True when ProseMirror refuses marks `a` and `b` on the same node (either way round). */
+export function marksExclude(a: MarkTypeSpec, b: MarkTypeSpec): boolean {
+  const one = (x: MarkTypeSpec, y: MarkTypeSpec) =>
+    x.excludes === undefined ? x.name === y.name : x.excludes === '_' || x.excludes.split(' ').includes(y.name)
+  return one(a, b) || one(b, a)
+}

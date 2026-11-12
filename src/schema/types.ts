@@ -23,6 +23,7 @@ export type IssueCode =
   | 'invalid_attr_value' // loads, but the web renders it differently
   | 'invalid_content' // children break the node's content expression
   | 'mark_not_allowed' // a mark inside a node that allows none (codeBlock)
+  | 'mark_excluded' // two marks that cannot share a node (code + anything, bold twice)
   | 'empty_text' // ProseMirror refuses empty text nodes: whole document wiped
   | 'text_without_string' // a text node without a string `text`
 

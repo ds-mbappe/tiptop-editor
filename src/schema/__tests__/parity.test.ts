@@ -17,11 +17,11 @@ function describeTiptap(extensions: Extensions) {
     Object.fromEntries(Object.entries(spec.attrs ?? {}).map(([k, v]) => [k, { default: v.default }]))
   const nodes: unknown[] = []
   schema.spec.nodes.forEach((name, spec) => {
-    nodes.push({ name, content: spec.content, group: spec.group, marks: spec.marks, attrs: attrs(spec as { attrs?: AttrMap }) })
+    nodes.push({ name, content: spec.content, group: spec.group, marks: spec.marks, code: spec.code, attrs: attrs(spec as { attrs?: AttrMap }) })
   })
   const marks: unknown[] = []
   schema.spec.marks.forEach((name, spec) => {
-    marks.push({ name, attrs: attrs(spec as { attrs?: AttrMap }) })
+    marks.push({ name, excludes: spec.excludes, attrs: attrs(spec as { attrs?: AttrMap }) })
   })
   return { nodes, marks }
 }
@@ -30,8 +30,8 @@ function describePure(spec: SchemaSpec) {
   const attrs = (a: Record<string, { default: unknown }>) =>
     Object.fromEntries(Object.entries(a).map(([k, v]) => [k, { default: v.default }]))
   return {
-    nodes: spec.nodes.map(n => ({ name: n.name, content: n.content, group: n.group, marks: n.marks, attrs: attrs(n.attrs) })),
-    marks: spec.marks.map(m => ({ name: m.name, attrs: attrs(m.attrs) })),
+    nodes: spec.nodes.map(n => ({ name: n.name, content: n.content, group: n.group, marks: n.marks, code: n.code, attrs: attrs(n.attrs) })),
+    marks: spec.marks.map(m => ({ name: m.name, excludes: m.excludes, attrs: attrs(m.attrs) })),
   }
 }
 
