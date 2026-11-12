@@ -33,3 +33,17 @@ export function webHTML(content: DocNode | string, comments = false): string {
   editor.commands.setContent(content as never, { emitUpdate: false })
   return editor.getHTML()
 }
+
+/**
+ * jsdom rewrites style attributes as it serialises (`#f00` → `rgb(255, 0, 0)`,
+ * adds a trailing `;`); browsers keep them as written. Pass both sides of a
+ * byte comparison through this so only real differences remain.
+ */
+export function canonicalHTML(html: string): string {
+  const template = document.createElement('template')
+  template.innerHTML = html
+  template.content.querySelectorAll<HTMLElement>('[style]').forEach(el => {
+    el.setAttribute('style', el.style.cssText)
+  })
+  return template.innerHTML
+}

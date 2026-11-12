@@ -12,3 +12,7 @@ export type { AttrSpec, NodeTypeSpec, MarkTypeSpec, SchemaSpec, SchemaOptions } 
 export { validate } from './validate'
 export { normalize } from './normalize'
 export type { DocNode, DocMark, IssueCode, ValidationIssue, ValidationResult } from './types'
+export { toHTML, UnsupportedContentError } from './html/serialize'
+export type { ToHTMLOptions } from './html/serialize'
+export { RAW_BLOCK, RAW_INLINE, isRawType } from './raw'
+export { EMOJI } from './emoji'
