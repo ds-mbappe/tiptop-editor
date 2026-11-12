@@ -422,6 +422,21 @@ export function normalizeSource(html: string): string {
   return html.replace(/\r\n?/g, '\n').replace(/\0/g, '\ufffd')
 }
 
+/**
+ * For each offset in normalizeSource(html) (and its end), the matching offset
+ * in `html`. Only "\r\n" shrinks, so slices of the original can be taken from
+ * offsets of the normalised text.
+ */
+export function sourceOffsets(html: string): number[] {
+  const map: number[] = []
+  for (let i = 0; i < html.length; i++) {
+    if (html[i] === '\r' && html[i + 1] === '\n') continue
+    map.push(i)
+  }
+  map.push(html.length)
+  return map
+}
+
 export function parseHTMLFragment(html: string): DomElement {
   const source = normalizeSource(html)
   const body = new DomElement('body')

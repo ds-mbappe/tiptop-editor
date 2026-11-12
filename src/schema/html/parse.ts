@@ -5,7 +5,7 @@
 
 import { DOMParser } from 'prosemirror-model'
 import type { DocNode } from '../types'
-import { DomElement, DomText, normalizeSource, parseHTMLFragment } from './dom'
+import { DomElement, DomText, normalizeSource, parseHTMLFragment, sourceOffsets } from './dom'
 import { RAW_TAGS } from '../raw'
 import type { HtmlOptions } from './flavour'
 import { webSchema } from './rules'
@@ -23,7 +23,7 @@ export type FromHTMLOptions = HtmlOptions
 
 function prepare(html: string, options: FromHTMLOptions): DomElement {
   const body = parseHTMLFragment(html)
-  if (options.preserveUnknown) markRawSources(body, normalizeSource(html))
+  if (options.preserveUnknown) markRawSources(body, html, sourceOffsets(html))
   removeWhitespaces(body)
   return body
 }
@@ -60,8 +60,9 @@ const BLOCKISH = new Set([
  */
 export function fromHTMLWithSource(html: string, options: FromHTMLOptions = {}): { doc: DocNode; source: SourceMap | null } {
   const doc = fromHTML(html, options)
+  // Offsets below are in the normalised text ("\r\n" → "\n"); slices are taken from the original.
   const source = normalizeSource(html)
-  if (source !== html) return { doc, source: null }
+  const offsets = sourceOffsets(html)
 
   const top = parseHTMLFragment(html)
   // Chunk boundaries: the start of every top-level block element, and the end of
@@ -83,7 +84,7 @@ export function fromHTMLWithSource(html: string, options: FromHTMLOptions = {}):
   const parser = DOMParser.fromSchema(schema)
   const chunks: SourceMap['chunks'] = []
   for (let i = 0; i < sorted.length - 1; i++) {
-    const slice = source.slice(sorted[i], sorted[i + 1])
+    const slice = html.slice(offsets[sorted[i]], offsets[sorted[i + 1]])
     const body = prepare(slice, options)
     const empty = body.childNodes.every(n => n instanceof DomText && !/[^ \t\r\n\u000c]/.test(n.nodeValue))
     const nodes = empty ? [] : (parser.parse(body as unknown as Node).toJSON().content as DocNode[])
@@ -91,7 +92,7 @@ export function fromHTMLWithSource(html: string, options: FromHTMLOptions = {}):
   }
   // Inline runs that ended up as separate chunks would each become a paragraph:
   // the check below catches that, and any other way the parts do not add up.
-  if (!chunks.length) chunks.push({ html: source, nodes: [] })
+  if (!chunks.length) chunks.push({ html, nodes: [] })
   // A document with nothing in it loads as one empty paragraph (the doc's
   // required content): it belongs to the source as a whole.
   const filler = doc.content?.length === 1 && doc.content[0].type === 'paragraph' && !doc.content[0].content
@@ -104,12 +105,12 @@ export function fromHTMLWithSource(html: string, options: FromHTMLOptions = {}):
 const RAW = new Set<string>(RAW_TAGS)
 
 /** Records the exact markup of every raw element (outermost only) for the raw parse rules. */
-function markRawSources(el: DomElement, source: string): void {
+function markRawSources(el: DomElement, html: string, offsets: number[]): void {
   for (const child of el.children) {
     if (RAW.has(child.localName) && child.start >= 0 && child.end > child.start) {
-      child.rawSource = source.slice(child.start, child.end)
+      child.rawSource = html.slice(offsets[child.start], offsets[child.end])
     } else {
-      markRawSources(child, source)
+      markRawSources(child, html, offsets)
     }
   }
 }

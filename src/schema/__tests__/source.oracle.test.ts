@@ -33,6 +33,15 @@ describe('source map', () => {
     expect(webLoad(out)).toEqual(webLoad(html.replace('edit me', 'edited')))
   })
 
+  it('keeps Windows line ends (\\r\\n) byte for byte, raw nodes included', () => {
+    const html = '<p>a\r\nb</p>\r\n<pre><code>x\r\n  y</code></pre>\r\n<iframe src="https://example.com/v"\r\n></iframe><p>c</p>'
+    const { doc, source } = fromHTMLWithSource(html, opts)
+    expect(source).not.toBeNull()
+    expect(toHTML(doc, { ...opts, source })).toBe(html)
+    const raw = doc.content!.find(n => n.type === 'rawBlock')
+    expect(raw?.attrs?.html).toBe('<iframe src="https://example.com/v"\r\n></iframe>')
+  })
+
   it('deleted, added and moved blocks', () => {
     const html = '<p>a</p><p>b</p><p>c</p>'
     const { doc, source } = fromHTMLWithSource(html, opts)
