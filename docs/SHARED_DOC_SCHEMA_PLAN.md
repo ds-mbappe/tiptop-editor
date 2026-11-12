@@ -64,3 +64,48 @@ A new entry point `tiptop-editor/schema` (or a separate package `@multimagic/doc
 3. Read-only blocks become editable one at a time, each with its own cross-edit tests.
 
 **Fallback (option A):** if the native editor misses the bar, TenTap (Tiptap inside a WebView) gives 100 % format parity for about 1–2 weeks of work. We keep that door open.
+
+## 6. Consumers in MultiMagic (read 2026-11-12)
+
+**The big finding: MultiMagic stores HTML, not Tiptap JSON.**
+- Notes: `note_app_notes.description` is a text column holding `editor.getHTML()` (NoteEditor `onUpdate` → `getHTML()`).
+- Pages: `page_app_nodes.content` is jsonb, but every row in the dev DB is `{ "html": "<p>…</p>" }` (PageEditor → `updateContentMut.mutate({ content: { html } })`).
+- So the mobile editor's real contract is: **JSON in the schema → HTML that tiptop's parseHTML turns back into the same JSON**. The JSON schema still holds (it's what the editor builds after parsing), but phase 1 needs an HTML round-trip test as well as the JSON one (see Handoff).
+
+| Consumer | What it assumes | Test idea |
+|---|---|---|
+| `NoteEditor.tsx`, `PageEditor.tsx` (web, tiptop 2.3.1) | `content` is an HTML string; `showCommentMenu` is not set, so **no comment mark and no `commentId`** (use the default profile, not `{ comments: true }`). | Fixture → getHTML → setContent → getJSON equals normalize(fixture). |
+| `components/ui/RichTextEditor.tsx` | Plain `StarterKit` (no tables, task lists, colors…), stores HTML. Used for Flow cards, contacts and dynamic fields, **not** for notes or pages. | Out of scope; do not reuse its output as note content. |
+| `Ai::TextExtractor.note_text` | Strips HTML from `description` (Nokogiri, block tags → newlines). Fine for HTML. | Ruby spec: every fixture's HTML → non-empty, correct text. |
+| `Ai::TextExtractor.node_text` | `content.is_a?(Hash)` → `tiptap_to_text(content)`. With `{ html: … }` there is no `type`/`content` key, so it returns `''`: **page bodies are not indexed for search/AI** (inferred from the code, not yet run). | Ruby spec: node with `{html: "<p>word</p>"}` → text contains "word" (expected red today). |
+| `PageApp::ExportService` + `PathBuilder#extract_tiptap_text` | Walks Tiptap JSON. With `{ html: … }` it yields `''`: **exported page .txt files are empty** (inferred from the code). | Ruby spec: export a page with `{html}` content, the .txt is non-empty. |
+| `PageApp::ImportService` | Copies `attrs['content']` from the export manifest unchanged (so `{ html }` in, `{ html }` out). | Fixture: manifest node with `{ html }` imports byte-for-byte. |
+| `Ai::Actions::CreateNotes`, `Ai::Records` note `description` write, `RememberThis` (appends `<p>dated</p>`), `MemoryReview` (string `sub` on the HTML) | Write HTML built by `Ai::MarkdownToHtml`: `<h1-6>`, `<p>`, `<ul|ol><li><p>`, `<blockquote><p>`, `<pre><code>`, `<hr>`, `<strong> <em> <code> <s> <a href>`. `h4–h6` are outside the schema (levels 1–3): the web parses them as paragraphs. | Fixtures from MarkdownToHtml output (TODO) must parse to schema-valid JSON. |
+| `Search::Sources.plain` | Regex tag strip of the HTML. | Covered by the text_extractor spec idea. |
+| multi_magic_mobile `app/pages/view.tsx` | Renders `node.html` read-only in a WebView. | Device QA. |
+
+## 7. HANDOFF (2026-11-12, phase 1 partly done)
+
+**Done, on `feat/shared-doc-schema` (not pushed, no remote):**
+- `a3589a4` vitest + jsdom + fast-check as dev deps, `npm test`, `vitest.config.ts` (2 forks max).
+- `9d74140` `src/schema/` (pure: spec, content-expression matcher, `validate`, `normalize`, types). 15 unit tests, run in the Node environment (no DOM). Red first: the tests failed on a missing module before the code existed.
+- `da9906b` parity test: the pure schema equals `getSchema(createDefaultExtensions())`, with and without the comment extensions (names, order, attrs, defaults, content, groups). Proven red by planting a `callout` node in createDefaultExtensions, green after removing it.
+- Total: 17 tests, all green (Node 22: `PATH=~/.nvm/versions/node/v22.19.0/bin:$PATH npm test`; Node 18 is too old for vite 7).
+
+**Next:**
+1. `tiptop-editor/schema` build entry: `package.json` `exports["./schema"]` + a separate `vite.schema.config.ts` (lib entry `src/schema/index.ts`, out `dist/schema`), appended to `npm run build`. Don't run the main build blindly: `vite.config.ts` has `visualizer({ open: true })`, which opens a browser.
+2. A test that `src/schema/*.ts` (non-test) only imports relative files.
+3. Fixtures in `src/schema/__fixtures__/`: synthetic (every node and mark), unknown node/mark, 2.3.1-shaped, server-written (MarkdownToHtml output: run the Ruby class with plain `ruby -rerb`), import-manifest `{ html }`, and anonymised real notes.
+4. Round-trip tests, both: JSON (`setContent(fixture)` → `getJSON()` = `normalize(fixture)`) and **HTML** (`getHTML()` → `setContent(html)` → `getJSON()` unchanged), since HTML is what's stored.
+5. fast-check property tests (random valid docs round-trip).
+
+**Findings so far:**
+- **2.3.1 vs 3.x:** no schema difference. Schema-defining extensions are unchanged between tag `v2.3.1` and HEAD (git diff), and the stock schema built from MultiMagic's Tiptap 3.22.5 equals the one from this repo's 3.33.1 (measured). The 2.3.1 dist bundles its own TableKit, with the same attrs (incl. cell `align`).
+- **There is no `image` node.** Images are `imageUploader` (`src`, `id`, `progress`, `failed`, `uploading` default **true**, `selectMedia` default **true**, `errorMessage`, `name`, `size`); no alt or width. Mobile must write `uploading: false, selectMedia: false` or the web shows an upload placeholder.
+- **Unknown node or mark in JSON = the web wipes the whole document** (Tiptap `createNodeFromContent` catches the error, logs a warning, returns an empty doc). Unknown attributes are dropped silently. Same for an empty text node. So "preserve unknowns" is a mobile-side rule only; never send them to the web.
+- Real dev-DB notes (761 notes, read-only export of `multi_magic_development`, kept outside the repo, nothing committed) contain **legacy HTML from MultiMagic's first editor** that the current schema cannot hold: `div[data-type=draggable-item]` wrappers (1481), `<img data-width data-align>` (39, there's no parse rule for a bare `<img>`, so these images most likely vanish when such a note is opened in tiptop: to measure), YouTube iframes (4), `h4–h6`, plus 25 task items, 51 tables, `mark[data-color]`, colored spans, `code.language-*`. Pages: 9 rows, all simple `{ html }`.
+- Defaults that matter for mobile writers: link `target: "_blank"`, `rel: "noopener noreferrer nofollow"`; heading levels 1–3 only (others render as `<h1>`); textAlign only on paragraph and heading.
+
+**Node and mark list the mobile editor must support (default profile):**
+- Nodes: doc, paragraph, text, hardBreak, heading (1–3), blockquote, bulletList, orderedList (start, type), listItem, taskList, taskItem (checked), horizontalRule, codeBlock (language), emoji (name), table, tableRow, tableHeader, tableCell (colspan, rowspan, colwidth, align), imageUploader.
+- Marks, in rank order: link, textStyle (color), bold, code, italic, strike, underline, highlight (color), subscript, superscript. Comments profile adds the `comment` mark and `commentId` on paragraph, heading, blockquote, bulletList, orderedList, taskList, codeBlock.
