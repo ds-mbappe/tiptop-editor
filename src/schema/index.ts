@@ -1,0 +1,13 @@
+// tiptop-editor/schema: the document contract, with no React, DOM or Tiptap
+// runtime. Safe to import from Node, the browser and React Native (Hermes).
+export {
+  SCHEMA_VERSION,
+  COMMENTABLE_NODE_TYPES,
+  NODE_NAMES,
+  MARK_NAMES,
+  getSchemaSpec,
+} from './spec'
+export type { AttrSpec, NodeTypeSpec, MarkTypeSpec, SchemaSpec, SchemaOptions } from './spec'
+export { validate } from './validate'
+export { normalize } from './normalize'
+export type { DocNode, DocMark, IssueCode, ValidationIssue, ValidationResult } from './types'
