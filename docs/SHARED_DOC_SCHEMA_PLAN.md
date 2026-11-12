@@ -109,3 +109,25 @@ A new entry point `tiptop-editor/schema` (or a separate package `@multimagic/doc
 **Node and mark list the mobile editor must support (default profile):**
 - Nodes: doc, paragraph, text, hardBreak, heading (1–3), blockquote, bulletList, orderedList (start, type), listItem, taskList, taskItem (checked), horizontalRule, codeBlock (language), emoji (name), table, tableRow, tableHeader, tableCell (colspan, rowspan, colwidth, align), imageUploader.
 - Marks, in rank order: link, textStyle (color), bold, code, italic, strike, underline, highlight (color), subscript, superscript. Comments profile adds the `comment` mark and `commentId` on paragraph, heading, blockquote, bulletList, orderedList, taskList, codeBlock.
+
+## 8. Decision: how mobile reads and writes the stored HTML (notes-editor, 2026-11-12)
+
+**Recommendation: a pure TypeScript HTML codec inside `tiptop-editor/schema`, proven against the real tiptop editor in this repo's tests. No server conversion.**
+
+- `fromHTML(html) → doc`: a small tokenizer plus a parser that follows tiptop's parseHTML rules (and ProseMirror's whitespace and wrapping rules). No DOM, so it runs in Hermes.
+- `toHTML(doc) → html`: the same markup tiptop's `getHTML()` writes (attribute order included), so a note saved from mobile without changes keeps the same bytes.
+- Mobile works on the JSON model in between. The stored format stays HTML; nothing changes on the web or the server.
+
+**Why not "the server sends JSON":** the server is Ruby and cannot run tiptop's parser. It would need a third implementation (a Ruby port) that nobody can test against the real editor. The pure TS codec is tested against the real editor here, on every fixture and on random documents (fast-check).
+
+**The contract, as tests (the oracle is a headless tiptop Editor in jsdom, the same extensions as the web):**
+1. `toHTML(doc)` equals `editor.getHTML()` after `setContent(doc)` (bytes), for every schema-valid doc that contains no emoji (getHTML writes an emoji differently per platform; the JSON still matches).
+2. `fromHTML(html)` equals `getJSON()` after `setContent(html)`, for every fixture: canonical tiptop HTML, server-written HTML (`Ai::MarkdownToHtml`), 2.3.1 output and the legacy shapes of the first editor.
+3. No edit means no change on the web: `webLoad(toHTML(fromHTML(h)))` equals `webLoad(h)`.
+4. Mobile edit: the web loads the result as the same doc plus exactly that edit.
+
+**What the web would lose, mobile keeps.** Some legacy HTML has no rule in tiptop: `<img data-width>`, YouTube `<iframe>`, `h4–h6`. The web drops it, or flattens it to a paragraph, the next time someone saves the note there. The mobile parser turns each such element into a mobile-only `rawBlock` / `rawInline` node holding its original HTML. Mobile shows it as a "view on web" card and writes it back **byte for byte at the same place**. So the web reads exactly what it read before, and a mobile save never loses more than leaving the note untouched. Mobile never emits any other node or mark outside the schema (one would blank the whole doc on the web, see §7).
+
+**Mark exclusions matter.** `code` excludes every other mark. A JSON doc can hold code+bold, but the web drops the bold as soon as it goes through HTML (measured). The schema must carry `excludes`, and the mobile editor must not create such pairs.
+
+**Shipping the schema to mobile.** There is no writable remote yet, and a `file:../tiptop-editor` dependency breaks EAS builds. Mobile vendors the TS source of `src/schema/` (relative imports only, a test enforces it) into `src/vendor/tiptop-schema/`. A `SOURCE.md` there records the tiptop commit and a sha256 of each file. Once `Hama99o/tiptop-editor` exists, this switches to a git dependency on `tiptop-editor/schema`.
