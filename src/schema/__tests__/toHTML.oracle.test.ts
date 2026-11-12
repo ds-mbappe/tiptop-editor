@@ -49,7 +49,7 @@ describe('toHTML format (what a browser stores, not what jsdom rewrites)', () =>
   })
 
   it('escapes text and attributes', () => {
-    expect(one({ type: 'paragraph', content: [{ type: 'text', text: 'a & <b> "q"  ', marks: [{ type: 'link', attrs: { href: 'https://x.y/?a=1&b="2"' } }] }] }))
+    expect(one({ type: 'paragraph', content: [{ type: 'text', text: 'a & <b> "q" \u00a0', marks: [{ type: 'link', attrs: { href: 'https://x.y/?a=1&b="2"' } }] }] }))
       .toBe('<p><a target="_blank" rel="noopener noreferrer nofollow" href="https://x.y/?a=1&amp;b=&quot;2&quot;">a &amp; &lt;b&gt; "q" &nbsp;</a></p>')
   })
 

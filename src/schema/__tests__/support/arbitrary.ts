@@ -2,7 +2,7 @@
 import fc from 'fast-check'
 import type { DocMark, DocNode } from '../../types'
 
-const CHARS = ['a', 'b', 'Z', ' ', '  ', '&', '<', '>', '"', "'", ' ', 'é', 'ش', '😀', '\t', 'x y']
+const CHARS = ['a', 'b', 'Z', ' ', '  ', '&', '<', '>', '"', "'", '\u00a0', 'é', 'ش', '😀', '\t', 'x y']
 const text = fc.array(fc.constantFrom(...CHARS), { minLength: 1, maxLength: 6 }).map(a => a.join(''))
 
 const color = fc.constantFrom('#ff0000', '#00f', 'rgb(17, 85, 204)', 'red')
