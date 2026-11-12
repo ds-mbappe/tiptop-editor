@@ -186,12 +186,42 @@ If B fails 1 or 2, we go with C.
 - `fromHTML` equals the web parse for 770 of 770;
 - with the source map, no edit gives the same bytes for all 613 notes without CRLF.
 
-The 157 notes with CRLF failed only because the map gave up on `\r`; that is fixed in 3c3f46d, and the re-run is pending.
+Update (4e7d2c9): after the CRLF fix, the full corpus run is 770 of 770 on every check: same bytes with no edit, an edit on every document, and the round trip. The property tests (150 runs × 5 properties) pass on both stacks.
 
-**Not run yet (box RAM was reserved for the Contacts device QA):**
-- the fast-check property tests (`property.oracle.test.ts`);
-- the CRLF re-run on the corpus;
-- the edit-on-every-document corpus test;
-- the schema build (`npm run build:schema`).
+**Still to run:** the corpus on the "next" stack (3.33), and the schema build (`npm run build:schema`).
 
 **Shipping to mobile:** `scripts/vendor-schema.mjs <dest>` copies the source along with a `SOURCE.md` of sha256 hashes. The mobile repo checks those hashes in a Jest test.
+
+## 11. Engine spike B: protocol and pass bar (notes-editor, 2026-11-12, night)
+
+The owner delegated the B/C checkpoint to the supervisor, who delegated the call to this session on evidence. The decision and its numbers go at the end of this section.
+
+**Setup.**
+- Throwaway branch `spike/engine-b` in a new worktree of multi_magic_mobile from `feat/notes-app`, with its own `npm ci`. It is never merged.
+- `@apollohg/react-native-rich-text-editor` pinned to exactly `2.2.3` (no caret).
+- One headless Android emulator (android-35, google_apis_playstore, so Gboard is there), `-memory 1536`, under the 4 GB watchdog. A dev build of the spike app, plus one release build for the size.
+- Before any verdict, grep the served bundle for a spike-only string.
+
+**Measures and pass bar.** B must pass 1–3; 4–7 are recorded, and a fail there is a cost, not a veto.
+
+| # | Measure | How | Pass |
+|---|---|---|---|
+| 1 | Content | 20 real dev notes, chosen to cover every node and mark: nested lists, tasks, tables, code, highlight, colours, links, emoji, RTL, legacy img/iframe, h4–h6, CRLF. The path is HTML → `fromHTML` → JSON → B `setContent` → B JSON → `validate` + `toHTML`. The result is compared off-device with the tiptop oracle on the web-prod stack. | 20 of 20: the web loads the result as the same document, except for differences the codec already normalises identically. Raw nodes survive byte for byte. |
+| 2 | Typing and IME | On the emulator with Gboard: type, autocorrect, compose, delete across marks and across blocks, Return in a list, Backspace at a block start, a task toggle. Pashto text via the Gboard Pashto layout, or pasted if the layout cannot be installed headless. | Text goes in, out and back exactly. The caret never jumps. No crash. |
+| 3 | RTL | A Pashto paragraph inside an English note, a Pashto list. | The block reads right-to-left, markers sit on the right, and the caret moves in logical order. |
+| 4 | Long note | 300 blocks: typing latency (timestamps logged over 200 keystrokes), scroll. | Usable. Recorded in ms. |
+| 5 | Atoms | A raw card inside a list item and inside a table cell. | Drawn by our component, kept on save. |
+| 6 | Size | Release APK for arm64-v8a, with B vs without. | Recorded in MB. |
+| 7 | Forkability | Licence, and whether the Rust core rebuilds from source here (`cargo` is not installed on this box: time-boxed to 30 min). | Recorded. |
+
+Also recorded: whether highlight, sub and sup are drawn while editing.
+
+**Cannot be measured on this box:** iOS dictation, the Samsung keyboard, Gboard swipe by a real finger. These are listed as open risks whatever the verdict, and they are checked on the owner's phone before any release.
+
+**Rule.**
+- B, if it passes 1–3 with acceptable 4–6.
+- Otherwise C, our own blocks.
+
+The phase 3 document model (`src/screens/notes/editor/model.ts`) is written first either way. It is pure, and it is the oracle for the editor's operations.
+
+**Decision:** pending the device run.
