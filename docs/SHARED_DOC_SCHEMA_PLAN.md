@@ -224,4 +224,42 @@ Also recorded: whether highlight, sub and sup are drawn while editing.
 
 The phase 3 document model (`src/screens/notes/editor/model.ts`) is written first either way. It is pure, and it is the oracle for the editor's operations.
 
-**Decision:** pending the device run.
+### Device run (2026-11-12, night, `qa_phone3`, Android 15 x86_64, RN 0.86.3, B pinned 2.2.3)
+
+The spike lives in the throwaway branch `spike/engine-b` (worktree `mm-spike-b`) and is never merged.
+- Our schema is declared to B under the same names (`src/spike/schemaB.ts`). Tables use `withTablesSchema({ preset: 'tiptap' })`.
+- Each note goes stored HTML → `fromHTML` → JSON → B `localJson` → `getContentJson`. Every result is POSTed to a host collector and judged off-device by the production oracle (Tiptap 3.22.5): `webLoad(toHTML(out))` must equal `webLoad(toHTML(in))`.
+
+| # | Measure | Result |
+|---|---|---|
+| 1 | Content: 23 notes (20 real, 3 synthetic) | **23 of 23 equal for the web**, the 914 KB note included. **19 of 19 raw blocks byte-equal.** Two glue rules were needed, found on the device (the first run was 18 of 23). (a) B refuses a JSON or schema with repeated object references, and the codec shares mark objects, so a deep copy goes in. (b) B validates a mark named `textStyle`: it refuses `var(--x)` (a real stored colour, note 01), and it rewrites `rgb(0, 0, 255)` to `#0000ffff` (3 notes changed for the web). Under another name (`fgColor`, renamed in the glue) the colour is opaque and kept. Otherwise B only drops attributes that sit at their default, which the web fills back identically. |
+| 2 | Typing and IME | **Real Gboard taps: correct.** Text, auto-capitalisation, Return in a list (new item), Return on an empty item (leaves the list, splitting it in the middle), on our schema in RTL and LTR. **Key-event path (`adb input`, the same path as a hardware keyboard): broken in lists.** After Return in a list item, the next characters land in a new block and one character is lost. This reproduces with B's own `tiptapCompatibleSchema`, so it is B's bug, not our glue. In plain paragraphs the same path is correct. Not measurable here: the Gboard Pashto layout (not installable headless), Samsung keyboard, iOS dictation. |
+| 3 | RTL | **Correct.** Pashto blocks align right, bullets and numbers sit on the right, and nested RTL lists work. |
+| 4 | Long note (914 KB, mostly base64 images in raw blocks) | Opens in about 2.1 s (about 0.1 s for a small note). Typing 48 characters, on this emulator under CPU load: frame p50 81 ms, p90 150 ms, against 32 / 32 ms on a small note. That is about 3× slower; usable, but sluggish. |
+| 5 | Atoms | Raw blocks show as B's default chip and are kept on save. A custom React atom component is available (`atoms` prop), not wired in the spike. The real notes have no raw node inside a list or a table, so that case was not measured. |
+| 6 | Size | `libeditor_core.so`: arm64 8.1 MB (3.5 MB gzipped), armeabi-v7a 5.7 MB, x86_64 9.7 MB, plus 0.5 MB codegen. A store download per ABI grows by about 3.5 MB. |
+| 7 | Forkability | Apache-2.0. The npm tarball ships only prebuilt `.so` files, but GitHub has the full Rust core: tag `2.2.3`, `Cargo.lock`, pinned Rust 1.95, build scripts, fuzz and proptest. Not rebuilt here (no cargo on the box). Bus factor 1, 44 stars, created 2026-03. Issues are closed within days. |
+
+Also seen:
+- Highlight is stored, but not drawn while editing (note 06).
+- A code block is editable in B. Our rule is read-only, so the glue must make it an atom.
+- 8 m 40 s for a capped debug build (x86_64 only).
+
+### Decision (notes-editor, on delegation from the supervisor, 2026-11-12): **B**, with conditions
+
+B clears the bar:
+- no content loss on the real notes (23 of 23 for the web, raw blocks byte-equal);
+- Gboard typing usable;
+- RTL correct;
+- acceptable size (+3.5 MB per ABI).
+
+C would cost us undo, selection and IME, the hardest part, for a gain mainly on the long note.
+
+Conditions for phase 3:
+1. **The codec stays the guarantee.** Every save is `fromB` → `validate` → `toHTML({ source })`, so untouched blocks keep their bytes. If B refuses a document (`NativeEditorDocumentError`), the note opens in the read view with "edit on the web". It is never saved half-loaded.
+2. **The glue, with its own Jest tests:** deep copy in; `textStyle` ⇄ `fgColor`; `codeBlock` and `table` as read-only atoms (our `RawBlockCard`); `imageUploader` as an atom.
+3. **Hardware keyboards:** the list Return bug is reported upstream with the repro above. That is an outward step: the text is ready, filing waits for the owner's "oui". Until it is fixed, the tablet Notes editor is tested with a hardware keyboard before release.
+4. **Pin exactly 2.2.3,** arm64-v8a and armeabi-v7a only in release builds. Upgrades go behind the 23-note oracle run.
+5. **Highlight while editing:** draw it with our own atom/mark rendering if B allows, otherwise list it in the parity table as "shown in read view only".
+6. **Long notes:** measure again on a real phone. If it is sluggish there too, notes over a size limit open read-only with "edit on the web".
+7. **Still open, checked on the owner's phone before any release:** the Pashto IME, the Samsung keyboard, and iOS dictation.
