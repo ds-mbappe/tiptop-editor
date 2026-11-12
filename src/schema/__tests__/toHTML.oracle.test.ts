@@ -6,7 +6,7 @@ import { normalize, toHTML, validate, type DocNode } from '../index'
 import { hasEmoji, jsonFixtures } from './support/fixtures'
 import { STACK, canonicalHTML, webHTML, webLoad } from './support/tiptap'
 
-const opts = { omitDefaultCellSpans: STACK === 'next' }
+const opts = { tiptap: STACK === 'next' ? '3.33' : '3.22' } as const
 
 const synthetic = jsonFixtures('synthetic')
 

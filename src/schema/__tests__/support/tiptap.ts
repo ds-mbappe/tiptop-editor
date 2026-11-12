@@ -1,6 +1,6 @@
 // Test-only harness: a headless Tiptap editor with the exact extensions the
 // web mounts. Needs the jsdom environment.
-import { Editor, type Extensions } from '@tiptap/core'
+import { Editor, createDocument, type Extensions } from '@tiptap/core'
 import { createDefaultExtensions } from '../../../components/editor/createDefaultExtensions'
 import CommentMark from '../../../extensions/comment/CommentMark'
 import NodeCommentExtension from '../../../extensions/comment/NodeCommentExtension'
@@ -50,3 +50,11 @@ export function canonicalHTML(html: string): string {
 
 /** Which Tiptap the oracle runs on: "web-prod" (MultiMagic's) or "next" (this repo's). */
 export const STACK = process.env.TIPTAP_STACK ?? 'next'
+
+/**
+ * The web's parse of `html` alone: Tiptap's createDocument, as the editor does
+ * on load, before plugins (trailing node, table fixing) touch the document.
+ */
+export function webParse(html: string, comments = false): DocNode {
+  return createDocument(html, webEditor(comments).schema, {}).toJSON() as DocNode
+}

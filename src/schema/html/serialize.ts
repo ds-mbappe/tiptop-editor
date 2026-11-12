@@ -6,9 +6,10 @@
 import { EMOJI } from '../emoji'
 import { normalize } from '../normalize'
 import { RAW_BLOCK, RAW_INLINE } from '../raw'
-import { getSchemaSpec, type SchemaOptions } from '../spec'
+import { getSchemaSpec } from '../spec'
 import type { DocMark, DocNode } from '../types'
 import { escapeAttr, escapeText } from './escape'
+import { flavourRules, type HtmlOptions } from './flavour'
 import { isAllowedUri } from './uri'
 
 type Attrs = [name: string, value: unknown][]
@@ -110,14 +111,7 @@ const MARK_TAG: Record<string, string> = {
 
 const sameMark = (a: DocMark, b: DocMark) => a.type === b.type && JSON.stringify(a.attrs ?? {}) === JSON.stringify(b.attrs ?? {})
 
-export interface ToHTMLOptions extends SchemaOptions {
-  /**
-   * Leave out colspan="1" / rowspan="1" on table cells, as Tiptap ≥ 3.2x's
-   * TableKit does. Default false: MultiMagic web today (tiptop 2.3.1, Tiptap
-   * 3.22.5) writes them on every cell (measured, and in the stored notes).
-   */
-  omitDefaultCellSpans?: boolean
-}
+export type ToHTMLOptions = HtmlOptions
 
 /**
  * The HTML the web editor stores for `doc` (getHTML()). Throws
@@ -126,7 +120,7 @@ export interface ToHTMLOptions extends SchemaOptions {
  */
 export function toHTML(doc: DocNode, options: ToHTMLOptions = {}): string {
   const comments = Boolean(options.comments)
-  const omitSpans = Boolean(options.omitDefaultCellSpans)
+  const omitSpans = flavourRules(options).omitDefaultCellSpans
   const spec = getSchemaSpec(options)
   const known = new Set(spec.nodes.map(n => n.name))
   const knownMarks = new Set(spec.marks.map(m => m.name))
