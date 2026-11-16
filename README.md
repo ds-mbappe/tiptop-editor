@@ -636,6 +636,28 @@ export function ReviewPage() {
 | `resolve(commentId)` | Removes the mark/attribute from the editor and marks the comment as resolved |
 | `remove(commentId)` | Removes the mark/attribute from the editor and deletes the comment from the context |
 
+## Document schema and HTML codec (`tiptop-editor/schema`)
+
+A second entry point for code that has to read or write TiptopEditor content **without** running the editor: a native mobile editor, a server job, an importer. It has no React, no DOM and no Tiptap runtime; its only import is `prosemirror-model` (already a peer dependency), so it runs in Node, browsers and React Native (Hermes).
+
+```ts
+import { fromHTML, toHTML, validate } from 'tiptop-editor/schema'
+
+const doc = fromHTML(storedHtml)     // the same JSON the editor loads
+const html = toHTML(doc)             // the same HTML editor.getHTML() writes
+const problems = validate(doc)       // what the editor could not load; never edits
+```
+
+- `fromHTMLWithSource()` + `toHTML(doc, { source })`: blocks you did not edit are written back as their original bytes.
+- `preserveUnknown: true`: elements the editor drops (legacy `<img>`, `<iframe>`…) are kept and written back unchanged.
+- `getSchemaSpec()`, `NODE_NAMES`, `MARK_NAMES`: the node and mark types as plain data.
+
+The main entry (`tiptop-editor`) is unchanged: same bundle, same CSS. Full reference: [docs/SCHEMA.md](docs/SCHEMA.md).
+
+### Tests
+
+`npm test` runs the schema suite (Vitest). Its oracle tests load every fixture and random documents in the real TiptopEditor extensions (headless, jsdom) and require the schema's output to match the editor's byte for byte.
+
 ## Notes
 
 - If you use SSR, keep `immediatelyRender: false`.

@@ -2,6 +2,8 @@
 @import "@heroui/styles";
 
 @source './components/**/*.{ts,tsx}';
+/* The schema has no UI: its words ("ring", "uppercase"…) must not become utility classes. */
+@source not './schema';
 @custom-variant dark (&:is(.dark *));
 
 :root {
