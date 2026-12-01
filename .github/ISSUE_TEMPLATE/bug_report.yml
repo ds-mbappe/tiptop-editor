@@ -1,0 +1,64 @@
+name: 🐛 Bug report
+description: Something isn't working as expected
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please search [existing issues](https://github.com/ds-mbappe/tiptop-editor/issues) first to avoid duplicates.
+        **Security vulnerabilities must not be reported here.** See [SECURITY.md](https://github.com/ds-mbappe/tiptop-editor/blob/master/SECURITY.md).
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps to reproduce the behavior.
+      placeholder: |
+        1. Render `<TiptopEditor />` with …
+        2. Type `/` and select …
+        3. See error
+    validations:
+      required: true
+  - type: input
+    id: repro-link
+    attributes:
+      label: Reproduction link
+      description: A StackBlitz / CodeSandbox / repository link. This speeds up fixes a lot.
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / console output
+      description: If applicable, add screenshots or paste errors from the browser console.
+  - type: input
+    id: tiptop-version
+    attributes:
+      label: tiptop-editor version
+      placeholder: e.g. 3.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Versions of the main peer dependencies and your browser.
+      value: |
+        - react:
+        - @heroui/react:
+        - @tiptap/react:
+        - tailwindcss:
+        - Framework (Vite / Next.js / …):
+        - Browser & OS:
+    validations:
+      required: true
