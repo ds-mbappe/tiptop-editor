@@ -1,17 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import type { Editor } from '@tiptap/react'
 import type {
   PendingComment,
   TiptopComment,
   TiptopCommentReply,
 } from '../../types'
-import { CommentsContext } from './context'
+import { CommentsContext, CommentsEditorBridgeContext } from './context'
 
 interface CommentsProviderProps {
   children: ReactNode
   /** Pre-populate the comment list (e.g. data fetched from your API on mount). */
   initialComments?: TiptopComment[]
-  /** Called whenever the comments array changes. Use this to persist or sync externally. */
+  /**
+   * Called after every change to the comments array (add, reply, resolve, delete),
+   * once the change is committed. Not called for `initialComments`.
+   * Use this to persist or sync externally.
+   */
   onCommentsChange?: (comments: TiptopComment[]) => void
 }
 
@@ -20,17 +25,25 @@ export const CommentsProvider = ({ children, initialComments, onCommentsChange }
   const [activeCommentId, setActiveCommentId] = useState<string | null>(null)
   const [pendingComment, setPendingComment] = useState<PendingComment | null>(null)
 
+  const [editor, setEditor] = useState<Editor | null>(null)
+  const editorBridge = useMemo(() => ({ editor, setEditor }), [editor])
+
   // Persist callback kept in a ref so it never triggers re-renders
   const onChangeRef = useRef(onCommentsChange)
   onChangeRef.current = onCommentsChange
 
+  // Notify after commit rather than inside the state updater: React may call
+  // updaters twice (StrictMode), which would duplicate the user's API calls.
+  const lastNotifiedRef = useRef(comments)
+  useEffect(() => {
+    if (lastNotifiedRef.current === comments) return
+    lastNotifiedRef.current = comments
+    onChangeRef.current?.(comments)
+  }, [comments])
+
   const updateComments = useCallback(
     (updater: (prev: TiptopComment[]) => TiptopComment[]) => {
-      setComments(prev => {
-        const next = updater(prev)
-        onChangeRef.current?.(next)
-        return next
-      })
+      setComments(updater)
     },
     []
   )
@@ -129,9 +142,11 @@ export const CommentsProvider = ({ children, initialComments, onCommentsChange }
         getComment,
       }}
     >
-      <div ref={containerRef} style={{ display: 'contents' }}>
-        {children}
-      </div>
+      <CommentsEditorBridgeContext.Provider value={editorBridge}>
+        <div ref={containerRef} style={{ display: 'contents' }}>
+          {children}
+        </div>
+      </CommentsEditorBridgeContext.Provider>
     </CommentsContext.Provider>
   )
 }
