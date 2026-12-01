@@ -2,16 +2,27 @@
 
 ## Unreleased
 
+- Nothing yet.
+
+## 4.0.0 - 2026-12-02
+
+Diff baseline: `v3.1.0`
+
+### Breaking Changes
+
+Apps that follow the README setup and install with npm 7+ need no code changes. Check these if you use pnpm/Yarn, rely on the editor's stylesheet for HeroUI styles, deep-import the UMD file, or render the editor without `content`.
+
+1. **Peer dependencies: `@tiptap/pm` replaces the 12 `prosemirror-*` peers**, and the unused `yjs` / `y-prosemirror` peers are removed. npm 7+ installs `@tiptap/pm` automatically (`@tiptap/core` already requires it). You can remove the `prosemirror-*`, `yjs` and `y-prosemirror` packages from your app if you only installed them for this editor.
+2. **Styles: `tiptop-editor.css` no longer bundles Tailwind's preflight or HeroUI's component styles.** It now contains only the editor's own rules and the utilities its components use (**479 KB → 19 KB**). Apps that follow the setup guide (`@import "tailwindcss"; @import "@heroui/styles";`) see no visual change. If your app relied on the editor stylesheet for HeroUI's styles, add those two imports to your CSS entry file.
+3. **The CommonJS/UMD bundle is now `dist/tiptop-editor.umd.cjs`** (was `tiptop-editor.umd.js`). `require('tiptop-editor')` picks it up automatically; only direct deep imports of the old file need updating.
+4. **The editor starts empty when no `content` is given**, showing its placeholder ("Write something, or type '/' for commands.") instead of the text "This is just a content". Pass `editorOptions.content` to set initial content.
+
 ### Changed
 
-- **BREAKING (peer dependencies): `@tiptap/pm` replaces the 12 `prosemirror-*` peer dependencies**, and the unused `yjs` / `y-prosemirror` peers are removed. Consumers need `@tiptap/pm` v3 installed (npm 7+ installs it automatically; it is already required by `@tiptap/core`). You can remove the `prosemirror-*`, `yjs` and `y-prosemirror` packages from your app if you only installed them for this editor.
-- **Build: every dependency and peer dependency is now external.** Previously `@tiptap/core`, `@tiptap/pm`, `@tiptap/extension-table`, `@tiptap/extension-text-align`, `@tiptap/extension-file-handler` and `react/jsx-runtime` were bundled into the package, so apps ended up with two copies of Tiptap core. The ES bundle drops from ~184 KB to ~88 KB.
-- **BREAKING (styles): `tiptop-editor.css` no longer bundles Tailwind's preflight or HeroUI's component styles.** It now contains only the editor's own rules and the utilities its components use: **479 KB → 19 KB**. Apps that follow the setup guide (`@import "tailwindcss"; @import "@heroui/styles";`) see no visual change. If your app relied on the editor stylesheet to provide HeroUI's styles, add those two imports to your CSS entry file.
+- **Every dependency and peer dependency is now external.** Previously `@tiptap/core`, `@tiptap/pm`, `@tiptap/extension-table`, `@tiptap/extension-text-align`, `@tiptap/extension-file-handler` and `react/jsx-runtime` were bundled into the package, so apps ended up with two copies of Tiptap core. The ES bundle drops from ~184 KB to ~88 KB.
 - The UMD bundle no longer embeds the stylesheet as a JS string (**539 KB → 60 KB**). Import `tiptop-editor/dist/tiptop-editor.css` as documented.
 - The published package no longer contains the playground's `App.d.ts`, `main.d.ts` and `vite.svg`.
-- **BREAKING (file name): the CommonJS/UMD bundle is now `dist/tiptop-editor.umd.cjs`** (was `tiptop-editor.umd.js`). Imports through the package name (`require('tiptop-editor')`) pick it up automatically; only direct deep imports of the old file need updating.
-
-- **BREAKING (default content): the editor now starts empty when no `content` is given**, showing its placeholder ("Write something, or type '/' for commands."). It previously started with the text "This is just a content". Pass `editorOptions.content` to set initial content.
+- The repository is now set up for contributions: MIT `LICENSE`, contributing guide, code of conduct, security policy, issue and PR templates, and CI on every pull request.
 
 ### Added
 
