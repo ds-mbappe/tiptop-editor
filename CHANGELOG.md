@@ -2,7 +2,31 @@
 
 ## Unreleased
 
-- Nothing yet.
+### Changed
+
+- **BREAKING (peer dependencies): `@tiptap/pm` replaces the 12 `prosemirror-*` peer dependencies**, and the unused `yjs` / `y-prosemirror` peers are removed. Consumers need `@tiptap/pm` v3 installed (npm 7+ installs it automatically; it is already required by `@tiptap/core`). You can remove the `prosemirror-*`, `yjs` and `y-prosemirror` packages from your app if you only installed them for this editor.
+- **Build: every dependency and peer dependency is now external.** Previously `@tiptap/core`, `@tiptap/pm`, `@tiptap/extension-table`, `@tiptap/extension-text-align`, `@tiptap/extension-file-handler` and `react/jsx-runtime` were bundled into the package, so apps ended up with two copies of Tiptap core. The ES bundle drops from ~184 KB to ~88 KB.
+- **BREAKING (styles): `tiptop-editor.css` no longer bundles Tailwind's preflight or HeroUI's component styles.** It now contains only the editor's own rules and the utilities its components use: **479 KB → 19 KB**. Apps that follow the setup guide (`@import "tailwindcss"; @import "@heroui/styles";`) see no visual change. If your app relied on the editor stylesheet to provide HeroUI's styles, add those two imports to your CSS entry file.
+- The UMD bundle no longer embeds the stylesheet as a JS string (**539 KB → 60 KB**). Import `tiptop-editor/dist/tiptop-editor.css` as documented.
+- The published package no longer contains the playground's `App.d.ts`, `main.d.ts` and `vite.svg`.
+- **BREAKING (file name): the CommonJS/UMD bundle is now `dist/tiptop-editor.umd.cjs`** (was `tiptop-editor.umd.js`). Imports through the package name (`require('tiptop-editor')`) pick it up automatically; only direct deep imports of the old file need updating.
+
+- **BREAKING (default content): the editor now starts empty when no `content` is given**, showing its placeholder ("Write something, or type '/' for commands."). It previously started with the text "This is just a content". Pass `editorOptions.content` to set initial content.
+
+### Added
+
+- **`"use client"` directive** at the top of both bundles: `TiptopEditor` and the comment components can be imported from React Server Components (Next.js App Router) without a wrapper.
+- README: documentation for `getDocumentMap`, `applyTargetedUpdate` and `applyTargetedUpdates`, and for the `showCommentMenu` / `commentMenuLabel` options.
+
+### Fixed
+
+- **`applyTargetedUpdate` / `applyTargetedUpdates` now preserve marks** when a plain-text replacement starts at the beginning of a marked range (e.g. replacing a whole **bold** word). Previously the marks of the preceding text were used, so the formatting was lost.
+- **`useCommentActions()` now works outside the editor's React tree**, e.g. in a sidebar rendered next to `TiptopEditor` inside the same `CommentsProvider` (the layout shown in the README). Previously the editor was not found there, so `submit`, `resolve` and `remove` silently did nothing.
+- **`onCommentsChange` is called exactly once per change.** It was called from inside a React state updater, which React runs twice in StrictMode, so apps saw duplicate API calls in development.
+- **Colors from HeroUI v2 variables**: the drop cursor shown while dragging blocks used `--heroui-primary`, which does not exist in HeroUI v3, so it was invisible; it now uses the theme's `--accent` color. The "Default text" / "Default background" swatches in the color menus now render with the theme's foreground and background colors.
+- `TiptopEditor` shows up as `TiptopEditor` in React DevTools (its display name was misspelled `TiptapEditor`).
+- The image uploader logs a prefixed `console.warn` instead of a stray `console.log` when the node to update is gone.
+- **`require('tiptop-editor')` returned no exports.** The package is `"type": "module"`, so Node loaded the `.js` UMD file as an ES module; and CommonJS dependencies' default exports were not unwrapped (`.configure is not a function`). Both are fixed.
 
 ## 3.1.0 - 2026-09-16
 
