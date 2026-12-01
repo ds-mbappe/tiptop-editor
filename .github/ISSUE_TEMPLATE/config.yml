@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Questions & help
+    url: https://github.com/ds-mbappe/tiptop-editor/discussions
+    about: Ask questions and discuss ideas in GitHub Discussions.
+  - name: 🔒 Report a security vulnerability
+    url: https://github.com/ds-mbappe/tiptop-editor/security/advisories/new
+    about: Please report security issues privately.
+  - name: 📖 Live demo (Storybook)
+    url: https://ds-mbappe.github.io/tiptop-editor/
+    about: Try the editor and browse examples.
