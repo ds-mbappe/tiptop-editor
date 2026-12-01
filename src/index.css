@@ -1,7 +1,33 @@
-@import "tailwindcss";
-@import "@heroui/styles";
+/*
+ * tiptop-editor stylesheet (shipped as dist/tiptop-editor.css)
+ *
+ * Only the editor's own CSS is emitted: its rules below plus the Tailwind
+ * utilities used by its components. Tailwind's preflight and HeroUI's component
+ * styles are NOT bundled: the host app already loads them
+ * (`@import "tailwindcss"; @import "@heroui/styles";`).
+ */
+@layer theme, base, components, utilities;
 
-@source './components/**/*.{ts,tsx}';
+/*
+ * Tailwind's default theme, referenced and inlined: `text-3xl` compiles to
+ * `font-size: 1.875rem` rather than `var(--text-3xl)`. The host's Tailwind only
+ * emits the theme variables its own code uses, so the editor cannot rely on them.
+ */
+@import "tailwindcss/theme.css" theme(reference inline);
+
+/*
+ * HeroUI color tokens (`bg-surface` -> `var(--surface)`). These stay CSS
+ * variables, resolved at runtime by the host's HeroUI theme, so light/dark mode
+ * and custom HeroUI themes apply to the editor.
+ */
+@import "@heroui/styles/themes/shared/theme.css" theme(reference);
+@import "@heroui/styles/utilities";
+
+/* Generate utilities only for classes used by the library source */
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./components";
+@source "./extensions";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

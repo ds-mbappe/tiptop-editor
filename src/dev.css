@@ -1,0 +1,7 @@
+/*
+ * Host-app styles for the local playground and Storybook only (not shipped).
+ * Mirrors what a consuming app does: load Tailwind and HeroUI, then the editor
+ * stylesheet (src/index.css, published as dist/tiptop-editor.css).
+ */
+@import "tailwindcss";
+@import "@heroui/styles";
