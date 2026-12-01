@@ -504,7 +504,7 @@ export const updateNodeByPos = (editor: Editor, find: { id?: string; pos?: numbe
   }
 
   if (pos === null) {
-    console.log('Could not find imageUploader node to update')
+    console.warn('[tiptop-editor warn]: could not find the image uploader node to update')
     return
   }
 
@@ -648,13 +648,18 @@ function resolveUpdateRange(
 function buildReplacementFragment(
   editor: Editor,
   absFrom: number,
+  absTo: number,
   replacement: TargetedUpdateReplacement,
 ): Fragment | null {
   const { schema, doc } = editor.state
 
   if (typeof replacement === 'string') {
     if (!replacement) return null
-    const marks = doc.resolve(absFrom).marks()
+    // Use the marks of the first replaced character. `resolve(absFrom).marks()`
+    // alone would return the marks of the text *before* the range, dropping e.g.
+    // bold when the whole bold word is replaced.
+    const firstNode = absTo > absFrom ? doc.nodeAt(absFrom) : null
+    const marks = firstNode?.isText ? firstNode.marks : doc.resolve(absFrom).marks()
     return Fragment.from(schema.text(replacement, marks.length ? marks : undefined))
   }
 
@@ -675,7 +680,7 @@ export const applyTargetedUpdate = (editor: Editor, update: TargetedUpdate): boo
   const range = resolveUpdateRange(docMap, update)
   if (!range) return false
 
-  const content = buildReplacementFragment(editor, range.absFrom, update.replacement)
+  const content = buildReplacementFragment(editor, range.absFrom, range.absTo, update.replacement)
   const tr = content
     ? editor.state.tr.replaceWith(range.absFrom, range.absTo, content)
     : editor.state.tr.delete(range.absFrom, range.absTo)
@@ -720,7 +725,7 @@ export const applyTargetedUpdates = (editor: Editor, updates: TargetedUpdate[]):
 
   let tr = editor.state.tr
   for (const r of resolved) {
-    const content = buildReplacementFragment(editor, r.absFrom, r.replacement)
+    const content = buildReplacementFragment(editor, r.absFrom, r.absTo, r.replacement)
     tr = content
       ? tr.replaceWith(r.absFrom, r.absTo, content)
       : tr.delete(r.absFrom, r.absTo)

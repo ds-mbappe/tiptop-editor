@@ -1,6 +1,7 @@
-import { useCallback } from 'react'
+import { useCallback, useContext } from 'react'
 import { useTiptopEditor } from '../editor/TiptopEditorContext'
 import { useComments } from './useComments'
+import { CommentsEditorBridgeContext } from './context'
 import type { PendingComment } from '../../types'
 
 /**
@@ -8,10 +9,14 @@ import type { PendingComment } from '../../types'
  * CommentsContext in sync. Use this when building a custom comment UI instead
  * of reimplementing the editor↔context coordination yourself.
  *
- * Must be called inside both a `CommentsProvider` and a `TiptopEditor` tree.
+ * Must be called inside a `CommentsProvider`. It works both inside the
+ * `TiptopEditor` tree (e.g. in a slot) and anywhere else under the provider,
+ * such as a sidebar rendered next to the editor.
  */
 export const useCommentActions = () => {
-  const editor = useTiptopEditor()
+  const editorInTree = useTiptopEditor()
+  const bridge = useContext(CommentsEditorBridgeContext)
+  const editor = editorInTree ?? bridge?.editor ?? null
   const ctx = useComments()
 
   /** Apply a pending comment to the editor and register it in the context. */

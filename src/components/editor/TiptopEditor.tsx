@@ -1,6 +1,6 @@
 import { Card, cn } from '@heroui/react'
 import { EditorContent, useEditor } from '@tiptap/react'
-import { Fragment, forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react'
+import { Fragment, forwardRef, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react'
 import TextSelectionMenu from '../menus/TextSelectionMenu'
 import { TiptopEditorHandle, TiptopEditorProps } from '../../types'
 import TableSelectionMenu from './TableSelectionMenu'
@@ -13,6 +13,7 @@ import { getDocumentMap, applyTargetedUpdate, applyTargetedUpdates } from '../..
 import type { TargetedUpdate } from '../../types'
 import CommentSelectionMenu from '../comment/CommentSelectionMenu'
 import LinkPreviewMenu from '../menus/LinkPreviewMenu'
+import { CommentsEditorBridgeContext } from '../comment/context'
 import CommentMark from '../../extensions/comment/CommentMark'
 import NodeCommentExtension from '../../extensions/comment/NodeCommentExtension'
 
@@ -82,7 +83,6 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
     ])
 
     const editor = useEditor({
-      content: '<p>This is just a content</p>',
       extensions,
       editable: editable ?? true,
       ...tiptapEditorOptions,
@@ -93,6 +93,15 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
         editor.setEditable(editable)
       }
     }, [editor, editable])
+
+    // Share the editor with a surrounding CommentsProvider, so useCommentActions()
+    // also works in components rendered outside this editor (e.g. a sidebar).
+    const setCommentsEditor = useContext(CommentsEditorBridgeContext)?.setEditor
+    useEffect(() => {
+      if (!setCommentsEditor || !editor) return
+      setCommentsEditor(editor)
+      return () => setCommentsEditor(current => (current === editor ? null : current))
+    }, [editor, setCommentsEditor])
 
     // The DragHandlePlugin moves the drag-handle div out of the React tree
     // (wrapper.appendChild(element) + editorParent.appendChild(wrapper)).
@@ -107,6 +116,10 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
 
     useLayoutEffect(() => {
       return () => {
+        // Read at cleanup time on purpose: the host div only mounts once `editor`
+        // exists (possibly after this effect ran), so capturing it on mount would
+        // yield null. Layout cleanup runs before the host's ref is detached.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         const host = dragHandleHostRef.current
         if (!host) return
         const viewParent = editorSnapshotRef.current?.view?.dom?.parentElement
@@ -177,6 +190,6 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
   }
 )
 
-TiptopEditor.displayName = 'TiptapEditor'
+TiptopEditor.displayName = 'TiptopEditor'
 
 export default TiptopEditor
