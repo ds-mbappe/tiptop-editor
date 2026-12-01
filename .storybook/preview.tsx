@@ -1,5 +1,6 @@
 import type { Preview } from '@storybook/react-vite'
 import { Toast } from '@heroui/react'
+import '../src/dev.css'
 import '../src/index.css'
 
 const preview: Preview = {
