@@ -5,19 +5,37 @@ A Notion-like rich text editor built with [Tiptap v3](https://tiptap.dev/), [Her
 Inspired by Tiptap's Notion-like editor template:
 https://tiptap.dev/docs/ui-components/templates/notion-like-editor
 
-![npm version](https://img.shields.io/npm/v/tiptop-editor.svg)
-![bundle size](https://img.shields.io/bundlephobia/minzip/tiptop-editor)
-![license](https://img.shields.io/npm/l/tiptop-editor)
+[![npm version](https://img.shields.io/npm/v/tiptop-editor.svg)](https://www.npmjs.com/package/tiptop-editor)
+[![CI](https://github.com/ds-mbappe/tiptop-editor/actions/workflows/ci.yml/badge.svg)](https://github.com/ds-mbappe/tiptop-editor/actions/workflows/ci.yml)
+[![bundle size](https://img.shields.io/bundlephobia/minzip/tiptop-editor)](https://bundlephobia.com/package/tiptop-editor)
+[![license](https://img.shields.io/npm/l/tiptop-editor)](./LICENSE)
+
+**[Live demo (Storybook)](https://ds-mbappe.github.io/tiptop-editor/)** · [Changelog](./CHANGELOG.md) · [Contributing](./CONTRIBUTING.md)
 
 ## Features
 
 - Tiptap v3 editor with a ready-to-use Notion-like UI
-- Slash commands for inserting blocks
-- Table support with row, column, header, split, and merge actions
+- Slash commands (`/`) for inserting blocks
+- Text selection menu: bold, italic, links, text and background colors, alignment, subscript, superscript
+- Drag handle on every block, with a menu to recolor, transform, duplicate, copy or delete it
+- Tables with row, column, header, split, and merge actions
 - Emoji suggestions triggered with `:`
-- Built-in image uploader block
-- Text formatting, lists, code blocks, highlights, alignment, subscript, and superscript
-- TypeScript support
+- Image upload block with drag and drop, progress, and your own upload endpoint
+- Inline and block comments with a bring-your-own sidebar
+- Targeted content updates by block and word index, built for AI integrations
+- Extension points: extra Tiptap extensions and React slots in the editor and its menus
+- Follows your HeroUI theme, including dark mode
+- Works with Next.js App Router (the bundle is marked `"use client"`)
+- Written in TypeScript
+
+## Compatibility
+
+| Dependency | Supported versions |
+| ---------- | ------------------ |
+| React | 18, 19 |
+| Tiptap (`@tiptap/core`, `@tiptap/react`, `@tiptap/pm`) | 3.x |
+| HeroUI (`@heroui/react`, `@heroui/styles`) | 3.x |
+| Tailwind CSS | 4.x |
 
 ## Installation
 
@@ -25,18 +43,31 @@ https://tiptap.dev/docs/ui-components/templates/notion-like-editor
 npm install tiptop-editor
 ```
 
+npm 7+ installs the peer dependencies automatically. With pnpm or Yarn, or if you want explicit control, install them yourself:
+
+```bash
+npm install react react-dom @heroui/react @heroui/styles \
+  @tiptap/core @tiptap/react @tiptap/pm lowlight lucide-react @floating-ui/dom
+```
+
 ## Setup
 
-This package requires HeroUI v3. Add its styles import to your CSS entry file:
+### 1. Styles
+
+Load Tailwind CSS v4 and HeroUI v3 in your CSS entry file:
 
 ```css
 @import "tailwindcss";
 @import "@heroui/styles";
 ```
 
+These two imports are required: `tiptop-editor/dist/tiptop-editor.css` only contains the editor's own styles (about 19 KB) and relies on your app for Tailwind's base styles and HeroUI's component styles and theme variables. The editor follows your HeroUI theme, including dark mode.
+
 No `HeroUIProvider` wrapper is needed in your app — HeroUI v3 works without a root provider.
 
-If you use the toast notifications, render `Toast.Provider` once near the root of your app:
+### 2. Toasts
+
+The editor reports image upload problems with HeroUI toasts (unsupported file type, file too large, failed or cancelled upload). Render `Toast.Provider` once near the root of your app so these messages are visible:
 
 ```tsx
 import { Toast } from '@heroui/react'
@@ -77,20 +108,21 @@ You can access the editor instance and bind Tiptap runtime event listeners throu
 
 ```tsx
 import { useEffect, useRef } from 'react'
+import type { Editor } from '@tiptap/react'
 import { TiptopEditor, type TiptopEditorHandle } from 'tiptop-editor'
 
 export function EditorWithEvents() {
   const editorRef = useRef<TiptopEditorHandle>(null)
 
   useEffect(() => {
-    const handleUpdate = ({ editor }: { editor: NonNullable<ReturnType<TiptopEditorHandle['getEditor']>> }) => {
+    const handle = editorRef.current
+    const handleUpdate = ({ editor }: { editor: Editor }) => {
       console.log(editor.getHTML())
     }
 
-    editorRef.current?.on('update', handleUpdate)
-
+    handle?.on('update', handleUpdate)
     return () => {
-      editorRef.current?.off('update', handleUpdate)
+      handle?.off('update', handleUpdate)
     }
   }, [])
 
@@ -100,14 +132,19 @@ export function EditorWithEvents() {
 
 Available ref methods:
 
-- `getEditor()`
-- `on(event, callback)`
-- `off(event, callback?)`
-- `once(event, callback)`
+| Method | Description |
+|--------|-------------|
+| `getEditor()` | Returns the Tiptap `Editor` instance, or `null` before it is created |
+| `on(event, callback)` | Subscribes to a Tiptap editor event (`update`, `selectionUpdate`, `focus`, …) |
+| `off(event, callback?)` | Unsubscribes from an event |
+| `once(event, callback)` | Subscribes to the next occurrence of an event only |
+| `getDocumentMap()` | See [Targeted updates](#targeted-updates-ai-integrations) |
+| `applyTargetedUpdate(update)` | See [Targeted updates](#targeted-updates-ai-integrations) |
+| `applyTargetedUpdates(updates)` | See [Targeted updates](#targeted-updates-ai-integrations) |
 
 ## Extending the Editor
 
-The package now supports two extension points:
+There are two extension points:
 
 - `editorOptions.extraExtensions`
   Appends custom Tiptap extensions after the built-in set.
@@ -136,7 +173,7 @@ export function EditorWithExtraExtensions() {
 }
 ```
 
-`extraExtensions` is additive only. If you pass an extension with the same name as one of the built-in extensions, the editor will warn in the console and show a toast because duplicate extension names can lead to unstable behavior.
+`extraExtensions` is additive only. If you pass an extension with the same name as one of the built-in extensions, the editor logs a warning in the console, because duplicate extension names can lead to unstable behavior.
 
 ### Add custom UI with slots
 
@@ -235,6 +272,10 @@ export function EditorWithSlots() {
   Disables the default HeroUI `Card` wrapper and removes the editor's built-in padding. Use this when you want the editor to live inside your own container/layout.
 - `showDragHandle`
   Controls whether the block drag handle is rendered. Default: `true`.
+- `showCommentMenu`
+  Enables the comment system (see [Comments](#comments)). Default: `false`.
+- `commentMenuLabel`
+  Tooltip text of the "Add comment" button shown on text selection. Default: `"Add comment"`.
 - `extraExtensions`
   Appends custom Tiptap extensions after the built-in editor set.
 - `imgUploadUrl`
@@ -280,6 +321,72 @@ To merge cells, drag across adjacent cells first, then use the table controls.
 ### Emoji
 
 Type `:` followed by an emoji name to open emoji suggestions.
+
+## Targeted updates (AI integrations)
+
+These helpers let you change precise parts of the document by **block index** and **word index**, without dealing with ProseMirror positions. A typical flow: send the document map to an AI model, let it answer with a list of updates, apply them.
+
+They are available both on the editor ref and as standalone functions that take a Tiptap `Editor`:
+
+```tsx
+import { getDocumentMap, applyTargetedUpdate, applyTargetedUpdates } from 'tiptop-editor'
+
+// With the ref
+const map = editorRef.current?.getDocumentMap()
+
+// Or with an Editor instance (e.g. from useTiptopEditor() in a slot)
+const sameMap = getDocumentMap(editor)
+```
+
+### Reading the document
+
+`getDocumentMap()` returns every top-level block with its text and words:
+
+```ts
+{
+  nodes: [
+    {
+      index: 0,
+      type: 'paragraph',
+      text: 'Hello world',
+      absFrom: 0,          // ProseMirror position of the block
+      absTo: 13,
+      words: [
+        { index: 0, text: 'Hello', absFrom: 1, absTo: 6 },
+        { index: 1, text: 'world', absFrom: 7, absTo: 12 },
+      ],
+      charMap: [1, 2, 3, /* … one position per character */],
+    },
+  ],
+}
+```
+
+### Updating the document
+
+Each update targets one block (`nodeIndex`) and, optionally, part of it:
+
+| Target | Fields |
+|--------|--------|
+| A single word | `wordIndex` |
+| A range of words (inclusive) | `wordRange: [start, end]` |
+| A character range | `charFrom` and `charTo` (end exclusive) |
+| The whole text of the block | none |
+
+`replacement` is either a **string**, which keeps the formatting of the replaced text (a bold word stays bold), or an array of Tiptap **JSON content** to set explicit marks. An empty string deletes the target.
+
+```tsx
+// Replace one word
+applyTargetedUpdate(editor, { nodeIndex: 1, wordIndex: 0, replacement: 'Bonjour' })
+
+// Several updates in one undoable transaction
+applyTargetedUpdates(editor, [
+  { nodeIndex: 0, wordRange: [2, 3], replacement: 'quick brown' },
+  { nodeIndex: 2, wordIndex: 0, replacement: [{ type: 'text', text: 'Important', marks: [{ type: 'bold' }] }] },
+  { nodeIndex: 3, replacement: 'This whole paragraph is rewritten.' },
+])
+```
+
+`applyTargetedUpdates` resolves every target against the document **before** any change is applied, so the indexes from a single `getDocumentMap()` call stay valid for the whole batch. Both functions return `false` when no target could be found.
 
 ## Image Extension
 
@@ -427,11 +534,12 @@ The package ships a full inline and block comment system designed for **review /
 
 Wrap the editor in `CommentsProvider`, pass `showCommentMenu: true` and `editable: false` to put the editor into view mode, then render your own comment drawer next to it.
 
+Your drawer can live anywhere inside `CommentsProvider`, for example in a sidebar next to the editor. Use one `TiptopEditor` per `CommentsProvider`.
+
 ```tsx
-import { TiptopEditor, CommentsProvider, useComments, useCommentActions } from 'tiptop-editor'
+import { TiptopEditor, CommentsProvider, useComments, useTiptopEditor } from 'tiptop-editor'
 import { Dropdown, Label } from '@heroui/react'
 import { MessageSquarePlus } from 'lucide-react'
-import { useTiptopEditor } from 'tiptop-editor'
 
 // Optional: lets users add block-level comments from the drag-handle menu
 function NodeCommentButton() {
@@ -526,13 +634,23 @@ export function ReviewPage() {
 }
 ```
 
-`onCommentsChange` receives the full updated array after every add, resolve, reply, or delete. It fires synchronously after the state update — debounce or batch API calls on your side as needed.
+`onCommentsChange` receives the full updated array after every add, resolve, reply, or delete, once per change (it is not called for `initialComments`). Debounce or batch API calls on your side as needed.
 
 ### Loading existing comments
 
 Pass your persisted comments as `initialComments` to `CommentsProvider`. The comment marks in the editor HTML already carry a `data-comment-id` attribute, so the sidebar threads reconnect automatically as long as the IDs match.
 
 > The editor content (HTML string with mark attributes) and the comments array are two separate things to persist. Store both and restore both — the HTML goes into `editorOptions.content`, the comments go into `initialComments`.
+
+`createdAt` is a `Date`. After a JSON round trip it comes back as a string, so convert it when loading:
+
+```ts
+const initialComments = saved.map(c => ({
+  ...c,
+  createdAt: new Date(c.createdAt),
+  replies: c.replies.map(r => ({ ...r, createdAt: new Date(r.createdAt) })),
+}))
+```
 
 ### Reading comment state programmatically
 
@@ -567,7 +685,7 @@ Available values and actions from `useComments()`:
 
 ### Building a custom comment drawer
 
-The package does not ship a styled sidebar — you build your own. The only non-obvious part is that resolving or deleting a comment requires two coordinated steps: removing the mark from the editor **and** updating the context. The `useCommentActions` hook handles both so you don't have to.
+The package does not ship a styled sidebar — you build your own. The only non-obvious part is that resolving or deleting a comment requires two coordinated steps: removing the mark from the editor **and** updating the context. The `useCommentActions` hook handles both so you don't have to. It works anywhere inside `CommentsProvider`, including outside the editor as below.
 
 ```tsx
 import {
@@ -617,7 +735,7 @@ function MyCommentDrawer() {
 
 export function ReviewPage() {
   return (
-    <CommentsProvider onCommentsChange={comments => saveToApi(comments)}>
+    <CommentsProvider onCommentsChange={comments => saveToApi(comments) /* your own API call */}>
       <div style={{ display: 'flex' }}>
         <TiptopEditor editorOptions={{ editable: false, showCommentMenu: true, immediatelyRender: false }} />
         <MyCommentDrawer />
@@ -637,9 +755,17 @@ export function ReviewPage() {
 
 ## Notes
 
-- If you use SSR, keep `immediatelyRender: false`.
+- **SSR / Next.js:** keep `immediatelyRender: false` to avoid hydration mismatches. The bundle is marked `"use client"`, so `TiptopEditor` can be imported directly from a Server Component page in the App Router.
 - The package manages the built-in editor extensions internally. Use `editorOptions.extraExtensions` to append your own feature extensions.
 
-## Feedback
+## Contributing
 
-Issues and pull requests are welcome.
+Contributions are welcome! Please read the [contributing guide](./CONTRIBUTING.md) to get started, and note that this project follows a [Code of Conduct](./CODE_OF_CONDUCT.md).
+
+- 🐛 Found a bug? [Open an issue](https://github.com/ds-mbappe/tiptop-editor/issues/new/choose)
+- 💬 Have a question or an idea? [Start a discussion](https://github.com/ds-mbappe/tiptop-editor/discussions)
+- 🔒 Found a security issue? See the [security policy](./SECURITY.md)
+
+## License
+
+[MIT](./LICENSE) © Daniel Stéphane MBAPPE

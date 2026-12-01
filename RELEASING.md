@@ -61,28 +61,29 @@ Set `"version"` to the new version string (e.g. `"2.3.0"`).
 
 The README does **not** need updating for internal bug fixes. Update it when there is a new public API, new option, or new usage pattern.
 
-### 4. Commit
+### 4. Open a release pull request
 
-Stage `CHANGELOG.md`, `package.json`, and any other changed files, then commit:
-
-```
-release: vX.Y.Z - <one-line summary>
-```
-
-### 5. Tag
+`master` is protected: changes land through a pull request with a passing CI.
 
 ```bash
+git checkout -b release/vX.Y.Z
+git commit -am "release: vX.Y.Z - <one-line summary>"
+git push -u origin release/vX.Y.Z
+gh pr create --title "release: vX.Y.Z" --body "See CHANGELOG.md"
+```
+
+Merge the PR once CI is green.
+
+### 5. Tag the merged commit
+
+```bash
+git checkout master
+git pull
 git tag vX.Y.Z
-```
-
-### 6. Push branch and tag
-
-```bash
-git push origin master
 git push origin vX.Y.Z
 ```
 
-CI starts automatically. The npm publish and the GitHub Release are created within a few minutes.
+CI starts automatically. The tag workflow runs lint, typecheck, tests and the build, then publishes to npm and creates the GitHub Release within a few minutes.
 
 ---
 
@@ -95,7 +96,6 @@ When asked to "prepare and ship a release", do the following in order:
 3. Edit `CHANGELOG.md`: move Unreleased → new version section with today's date; write accurate Added / Fixed / Changed bullets.
 4. Edit `package.json`: bump `"version"`.
 5. Update `README.md` only if there is a new public API or usage pattern.
-6. Commit all modified files with message `release: vX.Y.Z - <summary>`.
-7. Run `git tag vX.Y.Z`.
-8. Run `git push origin master && git push origin vX.Y.Z`.
-9. Confirm the push succeeded. CI handles npm + GitHub release automatically — do not run `npm publish` manually.
+6. Create a `release/vX.Y.Z` branch, commit all modified files with message `release: vX.Y.Z - <summary>`, push it and open a PR.
+7. Once the PR is merged, check out and pull `master`, then run `git tag vX.Y.Z && git push origin vX.Y.Z`.
+8. Confirm the push succeeded. CI handles npm + GitHub release automatically — do not run `npm publish` manually.
