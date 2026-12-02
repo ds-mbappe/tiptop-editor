@@ -13,6 +13,10 @@ import { canShowColorTransform, canShowNodeTransform, copyNodeTextContent, delet
 
 const excludedCommands = ['imageUploader'];
 
+// Kept outside the component on purpose: DragHandle re-registers its plugin whenever this object changes,
+// and re-registering rebuilds every plugin view, which closes open suggestion menus (`/`, `:`).
+const dragHandlePositionConfig = { placement: 'left' as const }
+
 const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHandleSlot?: React.ReactNode }) => {
   const [currentNodePos, setCurrentNodePos] = useState<number>(-1)
   const [dropdownOpened, setDropdownOpened] = useState<boolean>(false)
@@ -86,9 +90,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
   return (
     <DragHandle
       editor={editor}
-      computePositionConfig={{
-        placement: 'left',
-      }}
+      computePositionConfig={dragHandlePositionConfig}
       onNodeChange={handleNodeChange}
     >
       <div className='flex items-center pr-3'>
