@@ -181,7 +181,7 @@ Each key takes `false` to turn the extension off, or options passed to its `.con
 | `starterKit` | Tiptap `StarterKit` | Per sub-extension: `bold`, `italic`, `underline`, `strike`, `code`, `heading`, `blockquote`, `link`, `undoRedo`, `dropcursor`, `gapcursor`, `trailingNode`… Each accepts `false` or its options. |
 | `lists` | `ListKit` | Bullet, ordered and task lists |
 | `placeholder` | `Placeholder` | |
-| `codeBlock` | `CodeBlockLowlight` | Syntax highlighting with all lowlight languages |
+| `codeBlock` | `CodeBlockLowlight` | Syntax highlighting with lowlight's common languages (pass `lowlight: createLowlight(all)` for every language) |
 | `horizontalRule` | `HorizontalRule` | |
 | `color` | `Color` | Text color |
 | `highlight` | `Highlight` | Background color (multicolor) |

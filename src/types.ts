@@ -44,7 +44,7 @@ export interface TiptopBuiltInExtensions {
   lists?: false | Partial<ListKitOptions>
   /** Empty-editor placeholder. @example { placeholder: 'Start typing…' } */
   placeholder?: false | Partial<PlaceholderOptions>
-  /** Code block with syntax highlighting (lowlight, all languages by default). */
+  /** Code block with syntax highlighting (lowlight's common languages by default; pass `lowlight` for others). */
   codeBlock?: false | Partial<CodeBlockLowlightOptions>
   horizontalRule?: false | Partial<HorizontalRuleOptions>
   /** Text color. */
