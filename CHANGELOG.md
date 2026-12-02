@@ -2,7 +2,16 @@
 
 ## Unreleased
 
-- Nothing yet.
+### Added
+
+- **`editorOptions.builtInExtensions`: configure or turn off the built-in extensions.** Each key (`starterKit`, `lists`, `placeholder`, `codeBlock`, `horizontalRule`, `color`, `highlight`, `textAlign`, `subscript`, `superscript`, `emoji`, `table`, `image`) takes `false` or the extension's options, merged over the editor's defaults. Turning one off also removes its slash commands, "Transform into" entries and menu buttons. A built-in can be replaced by turning it off and adding your own through `extraExtensions`.
+- **`editorOptions.slashCommands`: customize the `/` menu.** A function receiving the enabled built-in groups and returning the groups to show, to add your own commands (for your own extensions) or remove and reorder entries. Commands can declare `keywords` matched by the query.
+- Command icons accept a React element as well as a lucide icon name.
+- New exported types: `TiptopBuiltInExtensions`, `SlashCommandItem`, `SlashCommandGroup`, `TiptopIcon`, `LucideIconName`.
+
+### Fixed
+
+- **The editor was recreated on every render** when `imgUploadHeaders` or `imgUploadResponseKey` were passed inline (as in the README examples), losing the cursor position and undo history. Upload and extension options are now compared by value.
 
 ## 4.0.0 - 2026-12-02
 
