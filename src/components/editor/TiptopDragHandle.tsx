@@ -5,19 +5,24 @@ import { useCallback, useMemo, useState } from 'react'
 import { NodeSelection } from '@tiptap/pm/state'
 import Icon from '../ui/Icon'
 import { Dropdown, Kbd, Label, Separator } from '@heroui/react'
-import { commandGroups } from '../../constants'
-import type { icons } from 'lucide-react'
+import CommandIcon from '../ui/CommandIcon'
+import { getAvailableCommandGroups, getAvailableColorSections } from './availability'
 import DragHandleColorList from './DragHandleColorList'
 import TransformIntoIcon from './TransformIntoIcon'
 import { canShowColorTransform, canShowNodeTransform, copyNodeTextContent, deleteNode, duplicateNode, hasAtLeastOneMark, isUploadingImage, nodeHasTextContent, removeAllFormatting, transformNodeToAlternative } from '../../helpers'
 
 const excludedCommands = ['imageUploader'];
 
-const formattedTransformOptions = commandGroups.flatMap(group => group.commands).filter(command => !excludedCommands.includes(command.key))
-
 const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHandleSlot?: React.ReactNode }) => {
   const [currentNodePos, setCurrentNodePos] = useState<number>(-1)
   const [dropdownOpened, setDropdownOpened] = useState<boolean>(false)
+
+  // Built-in block types this editor supports ("Transform into" runs built-in commands only)
+  const formattedTransformOptions = useMemo(
+    () => getAvailableCommandGroups(editor).flatMap(group => group.commands).filter(command => !excludedCommands.includes(command.key)),
+    [editor]
+  )
+  const hasColorSections = useMemo(() => getAvailableColorSections(editor).length > 0, [editor])
 
   const dragHandleDisabledKeys = useMemo(() => {
     const isUploading = isUploadingImage(editor.state)
@@ -122,7 +127,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
               }}
             >
               <Dropdown.Section>
-                {canShowColorTransform(editor)
+                {hasColorSections && canShowColorTransform(editor)
                   ? <Dropdown.SubmenuTrigger>
                       <Dropdown.Item
                         id="color"
@@ -143,7 +148,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                   : null
                 }
 
-                {canShowNodeTransform(editor)
+                {formattedTransformOptions.length > 0 && canShowNodeTransform(editor)
                   ? <Dropdown.SubmenuTrigger>
                       <Dropdown.Item
                         id="turn_into"
@@ -177,7 +182,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                               textValue={node.title}
                               className='text-muted hover:text-foreground outline-none'
                             >
-                              <Icon name={node.icon as unknown as keyof typeof icons} />
+                              <CommandIcon icon={node.icon} />
                               <Label>{node.title}</Label>
                             </Dropdown.Item>
                           )}

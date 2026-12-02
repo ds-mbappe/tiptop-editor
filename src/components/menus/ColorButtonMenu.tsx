@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Popover, Button, Tooltip } from '@heroui/react';
 import type { Editor } from '@tiptap/react';
 import ColorButton from './ColorButton';
-import { colorSections } from '../../constants';
+import { getAvailableColorSections } from '../editor/availability';
 
 interface ColorButtonMenuProps {
   editor: Editor;
@@ -75,7 +75,7 @@ const ColorButtonMenu = ({ editor }: ColorButtonMenuProps) => {
         <Popover.Content placement="bottom">
           <Popover.Dialog className="px-1.5 py-2">
             <div className="flex flex-col gap-2">
-              {colorSections.map(section => (
+              {getAvailableColorSections(editor).map(section => (
                 <div key={section.key} className="flex flex-col gap-1">
                   <p className="text-xs font-semibold leading-normal capitalize text-foreground px-1">
                     {section.title}

@@ -1,8 +1,9 @@
 import { Card, cn } from '@heroui/react'
-import { EditorContent, useEditor } from '@tiptap/react'
-import { Fragment, forwardRef, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react'
+import { EditorContent, useEditor, type Editor } from '@tiptap/react'
+import { Fragment, forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react'
 import TextSelectionMenu from '../menus/TextSelectionMenu'
-import { TiptopEditorHandle, TiptopEditorProps } from '../../types'
+import type { SlashCommandGroup, TiptopEditorHandle, TiptopEditorProps } from '../../types'
+import { getAvailableCommandGroups } from './availability'
 import TableSelectionMenu from './TableSelectionMenu'
 import TiptopDragHandle from './TiptopDragHandle'
 import { TiptopEditorContext } from './TiptopEditorContext'
@@ -33,6 +34,8 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
       imgUploadUrl,
       imgUploadResponseKey,
       imgUploadHeaders,
+      builtInExtensions: builtInExtensionsConfig,
+      slashCommands,
       disableDefaultContainer = false,
       showDragHandle = true,
       showCommentMenu = false,
@@ -42,9 +45,24 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
       ...tiptapEditorOptions
     } = editorOptions
 
+    // Read on every `/` query, so a new `slashCommands` function never recreates the editor
+    const slashCommandsRef = useRef(slashCommands)
+    slashCommandsRef.current = slashCommands
+    const getSlashCommandGroups = useCallback((currentEditor: Editor): SlashCommandGroup[] => {
+      const defaults = getAvailableCommandGroups(currentEditor)
+      return slashCommandsRef.current ? slashCommandsRef.current(defaults, currentEditor) : defaults
+    }, [])
+
+    // Rebuild the built-in extensions (and therefore the editor) only when their
+    // configuration changes by value: inline objects and functions are fine.
+    const defaultExtensionsConfig = { imgUploadUrl, imgUploadResponseKey, imgUploadHeaders, builtInExtensions: builtInExtensionsConfig }
+    const defaultExtensionsKey = serializeEditorOptions(defaultExtensionsConfig)
+    const defaultExtensionsConfigRef = useRef(defaultExtensionsConfig)
+    defaultExtensionsConfigRef.current = defaultExtensionsConfig
     const builtInExtensions = useMemo(
-      () => createDefaultExtensions({ imgUploadUrl, imgUploadResponseKey, imgUploadHeaders }),
-      [imgUploadResponseKey, imgUploadUrl, imgUploadHeaders]
+      () => createDefaultExtensions({ ...defaultExtensionsConfigRef.current, getSlashCommandGroups }),
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by value, see above
+      [defaultExtensionsKey, getSlashCommandGroups]
     )
 
     const commentExtensions = useMemo(
@@ -68,19 +86,10 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
       }))
     ), [extraExtensions])
 
-    const editorDependencies = useMemo(() => [
-      optionsKey,
-      extraExtensionsKey,
-      imgUploadUrl,
-      imgUploadResponseKey,
-      imgUploadHeaders,
-    ], [
-      extraExtensionsKey,
-      imgUploadResponseKey,
-      imgUploadUrl,
-      imgUploadHeaders,
-      optionsKey,
-    ])
+    const editorDependencies = useMemo(
+      () => [optionsKey, extraExtensionsKey, defaultExtensionsKey],
+      [optionsKey, extraExtensionsKey, defaultExtensionsKey],
+    )
 
     const editor = useEditor({
       extensions,
