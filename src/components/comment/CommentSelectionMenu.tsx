@@ -5,14 +5,16 @@ import { useCallback } from 'react'
 import type { Editor } from '@tiptap/react'
 import { useComments } from './useComments'
 import { hasTextNodeInSelection, isForbiddenNodeSelected, isTextSelected } from '../../helpers'
+import { useTiptopLabels } from '../../labels'
 
 /**
  * Bubble menu that appears on text selection only when the editor is in
  * view / review mode (`editable: false`). Rendered automatically by
  * `TiptopEditor` when `showCommentMenu: true` is set.
  */
-const CommentSelectionMenu = ({ editor, label = 'Add comment' }: { editor: Editor; label?: string }) => {
+const CommentSelectionMenu = ({ editor, label }: { editor: Editor; label?: string }) => {
   const comments = useComments()
+  const defaultLabel = useTiptopLabels().comments.addComment
 
   const shouldShow = useCallback(() => {
     if (editor.isEditable) return false
@@ -46,7 +48,7 @@ const CommentSelectionMenu = ({ editor, label = 'Add comment' }: { editor: Edito
             <MessageSquarePlus size={16} />
           </Button>
           <Tooltip.Content>
-            <p>{label}</p>
+            <p>{label ?? defaultLabel}</p>
           </Tooltip.Content>
         </Tooltip>
       </div>

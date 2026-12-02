@@ -9,18 +9,20 @@ import CommandIcon from '../ui/CommandIcon'
 import { getAvailableCommandGroups, getAvailableColorSections } from './availability'
 import DragHandleColorList from './DragHandleColorList'
 import TransformIntoIcon from './TransformIntoIcon'
+import { useTiptopLabels } from '../../labels'
 import { canShowColorTransform, canShowNodeTransform, copyNodeTextContent, deleteNode, duplicateNode, hasAtLeastOneMark, isUploadingImage, nodeHasTextContent, removeAllFormatting, transformNodeToAlternative } from '../../helpers'
 
 const excludedCommands = ['imageUploader'];
 
 const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHandleSlot?: React.ReactNode }) => {
+  const labels = useTiptopLabels()
   const [currentNodePos, setCurrentNodePos] = useState<number>(-1)
   const [dropdownOpened, setDropdownOpened] = useState<boolean>(false)
 
   // Built-in block types this editor supports ("Transform into" runs built-in commands only)
   const formattedTransformOptions = useMemo(
-    () => getAvailableCommandGroups(editor).flatMap(group => group.commands).filter(command => !excludedCommands.includes(command.key)),
-    [editor]
+    () => getAvailableCommandGroups(editor, labels).flatMap(group => group.commands).filter(command => !excludedCommands.includes(command.key)),
+    [editor, labels]
   )
   const hasColorSections = useMemo(() => getAvailableColorSections(editor).length > 0, [editor])
 
@@ -121,7 +123,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
               className='w-[225px]'
               onAction={(key) => {
                 if (key === 'duplicate_node') duplicateNode(editor)
-                else if (key === 'delete') deleteNode(editor)
+                else if (key === 'delete') deleteNode(editor, labels)
                 else if (key === 'copy_to_clipboard') copyNodeTextContent(editor)
                 else if (key === 'reset_formatting') removeAllFormatting(editor)
               }}
@@ -135,7 +137,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                         className='text-muted hover:text-foreground outline-none'
                       >
                         <Icon name='PaintBucket' />
-                        <Label>{'Color'}</Label>
+                        <Label>{labels.dragHandle.color}</Label>
                         <Dropdown.SubmenuIndicator />
                       </Dropdown.Item>
                       <Dropdown.Popover>
@@ -156,12 +158,12 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                         className='text-muted hover:text-foreground outline-none'
                       >
                         <TransformIntoIcon />
-                        <Label>{'Transform into'}</Label>
+                        <Label>{labels.dragHandle.transformInto}</Label>
                         <Dropdown.SubmenuIndicator />
                       </Dropdown.Item>
                       <Dropdown.Popover>
                         <Dropdown.Menu
-                          aria-label='Transform into'
+                          aria-label={labels.dragHandle.transformInto}
                           onAction={(key) => {
                             const node = formattedTransformOptions.find(n => n.key === key)
                             if (!node) return
@@ -201,7 +203,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                       <div className='w-full h-8 px-2 py-1.5 flex items-center justify-between'>
                         <div className='flex items-center gap-2'>
                           <Icon name='RotateCcw' />
-                          <Label>{'Reset formatting'}</Label>
+                          <Label>{labels.dragHandle.resetFormatting}</Label>
                         </div>
                       </div>
                     </Dropdown.Item>
@@ -224,7 +226,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                   <div className='w-full h-8 px-2 py-1.5 flex items-center justify-between'>
                     <div className='flex items-center gap-2'>
                       <Icon name='Copy' />
-                      <Label>{'Duplicate block'}</Label>
+                      <Label>{labels.dragHandle.duplicate}</Label>
                     </div>
                     <Kbd slot="keyboard">
                       <Kbd.Abbr keyValue="command" />
@@ -242,7 +244,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                       <div className='w-full h-8 px-2 py-1.5 flex items-center justify-between'>
                         <div className='flex items-center gap-2'>
                           <Icon name='Clipboard' />
-                          <Label>{'Copy to clipboard'}</Label>
+                          <Label>{labels.dragHandle.copyToClipboard}</Label>
                         </div>
                         <Kbd slot="keyboard">
                           <Kbd.Abbr keyValue="command" />
@@ -262,10 +264,10 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                 <div className='w-full h-8 px-2 py-1.5 flex items-center justify-between'>
                   <div className='flex items-center gap-2'>
                     <Icon name='Trash' />
-                    <Label>{'Delete'}</Label>
+                    <Label>{labels.dragHandle.delete}</Label>
                   </div>
                   <Kbd slot="keyboard">
-                    <Kbd.Content>Del</Kbd.Content>
+                    <Kbd.Content>{labels.dragHandle.deleteShortcut}</Kbd.Content>
                   </Kbd>
                 </div>
               </Dropdown.Item>

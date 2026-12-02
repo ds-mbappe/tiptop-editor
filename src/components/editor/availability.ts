@@ -1,6 +1,7 @@
 import type { Editor } from '@tiptap/react'
 import { colorSections, commandGroups } from '../../constants'
-import type { SlashCommandGroup } from '../../types'
+import { defaultLabels } from '../../labels'
+import type { SlashCommandGroup, TiptopLabels } from '../../types'
 
 /**
  * Feature checks shared by every menu, so that a disabled (or replaced) extension
@@ -40,12 +41,29 @@ export const isBuiltInCommandAvailable = (editor: Editor, key: string): boolean 
   }
 }
 
-/** The built-in command groups, limited to the enabled extensions (empty groups removed). */
-export const getAvailableCommandGroups = (editor: Editor): SlashCommandGroup[] =>
+type SlashLabels = TiptopLabels['slash']
+
+/** The built-in command groups in the given labels, limited to the enabled extensions (empty groups removed). */
+export const getAvailableCommandGroups = (editor: Editor, labels: TiptopLabels = defaultLabels): SlashCommandGroup[] =>
   commandGroups
-    .map(group => ({ ...group, commands: group.commands.filter(command => isBuiltInCommandAvailable(editor, command.key)) }))
+    .map(group => ({
+      ...group,
+      title: labels.slash.groups[group.key as keyof SlashLabels['groups']] ?? group.title,
+      commands: group.commands
+        .filter(command => isBuiltInCommandAvailable(editor, command.key))
+        .map(command => ({ ...command, ...labels.slash.commands[command.key as keyof SlashLabels['commands']] })),
+    }))
     .filter(group => group.commands.length > 0)
 
-/** Text color / highlight palettes, limited to the enabled extensions. */
-export const getAvailableColorSections = (editor: Editor) =>
-  colorSections.filter(section => hasExtension(editor, section.buttonType === 'text' ? 'color' : 'highlight'))
+/** Text color / highlight palettes in the given labels, limited to the enabled extensions. */
+export const getAvailableColorSections = (editor: Editor, labels: TiptopLabels = defaultLabels) =>
+  colorSections
+    .filter(section => hasExtension(editor, section.buttonType === 'text' ? 'color' : 'highlight'))
+    .map(section => {
+      const names = labels.colors[section.key as keyof TiptopLabels['colors']]
+      return {
+        ...section,
+        title: names.title,
+        colors: section.colors.map(color => ({ ...color, tooltipText: names[color.key as keyof typeof names] })),
+      }
+    })

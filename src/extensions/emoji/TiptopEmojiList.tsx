@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 import type { KeyDownRef } from '../../types';
 import type { EmojiItem } from '@tiptap/extension-emoji';
 import { cn } from '@heroui/react';
+import { useTiptopLabels } from '../../labels';
 
 const EmojiList = forwardRef<KeyDownRef, {
   items: EmojiItem[],
@@ -9,6 +10,7 @@ const EmojiList = forwardRef<KeyDownRef, {
 }
 >(({ items, command }, ref) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const labels = useTiptopLabels().emoji;
 
   useImperativeHandle(ref, () => ({
     onKeyDown({ event }: { event: KeyboardEvent }) {
@@ -81,7 +83,7 @@ const EmojiList = forwardRef<KeyDownRef, {
           ))
         ) : (
           <p className="text-muted text-sm">
-            {'No results'}
+            {labels.noResults}
           </p>
         )}
       </div>

@@ -3,8 +3,10 @@ import { Header, Label, ListBox, Separator } from '@heroui/react'
 import { getAvailableColorSections } from './availability'
 import type { Editor } from '@tiptap/react'
 import ColorIcon from '../ui/ColorIcon'
+import { useTiptopLabels } from '../../labels'
 
 const DragHandleColorList = ({ editor, onCloseMenu }: { editor: Editor, onCloseMenu: () => void }) => {
+  const labels = useTiptopLabels()
   const applyColor = (key: string) => {
     const sectionKey = key?.split('_')?.[0];
     const color = key?.split('_')?.[1];
@@ -25,10 +27,10 @@ const DragHandleColorList = ({ editor, onCloseMenu }: { editor: Editor, onCloseM
     onCloseMenu()
   }
 
-  const colorSections = getAvailableColorSections(editor)
+  const colorSections = getAvailableColorSections(editor, labels)
 
   return (
-    <ListBox aria-label='Color list' onAction={(key) => applyColor(key as string)}>
+    <ListBox aria-label={labels.dragHandle.colorList} onAction={(key) => applyColor(key as string)}>
       {colorSections.map((section, index) =>
         <React.Fragment key={section.key}>
           <ListBox.Section id={section.key}>

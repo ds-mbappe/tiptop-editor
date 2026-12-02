@@ -4,12 +4,14 @@ import { Editor } from '@tiptap/react';
 import Icon from '../ui/Icon';
 import EditorButton from '../ui/EditorButton';
 import { addOrUpdateLink, unsetLink } from '../../helpers';
+import { useTiptopLabels } from '../../labels';
 
 interface LinkButtonMenuProps {
   editor: Editor;
 }
 
 const LinkButtonMenu = ({ editor }: LinkButtonMenuProps) => {
+  const labels = useTiptopLabels();
   const [menuOpened, setMenuOpened] = useState(false);
   const [linkValue, setLinkValue] = useState('');
   const [isActive, setIsActive] = useState(false);
@@ -73,7 +75,7 @@ const LinkButtonMenu = ({ editor }: LinkButtonMenuProps) => {
           variant="ghost"
           isIconOnly
           isDisabled={false}
-          aria-label="Link menu"
+          aria-label={labels.selection.linkMenu}
           className="text-muted hover:text-foreground data-[active=true]:bg-default/45 data-[active=true]:text-accent data-[active=true]:hover:bg-default/45 data-[active=true]:hover:text-foreground"
         >
           <Icon name="Link" />
@@ -85,7 +87,7 @@ const LinkButtonMenu = ({ editor }: LinkButtonMenuProps) => {
               <div className="relative flex flex-wrap items-stretch">
                 <input
                   className="block w-full h-8 text-sm font-normal leading-1.5 px-2 py-1.5 bg-none appearance-none outline-none"
-                  placeholder="Enter a link..."
+                  placeholder={labels.link.placeholder}
                   autoComplete="off"
                   autoCorrect="off"
                   autoCapitalize="off"
@@ -102,7 +104,7 @@ const LinkButtonMenu = ({ editor }: LinkButtonMenuProps) => {
                 isDisabled={!linkValue}
                 editor={editor}
                 buttonKey="validate"
-                tooltipText="Set link"
+                tooltipText={labels.link.set}
                 icon="CornerDownLeft"
                 withActive={false}
                 onPressed={addLink}
@@ -116,7 +118,7 @@ const LinkButtonMenu = ({ editor }: LinkButtonMenuProps) => {
                   isDisabled={!linkValue}
                   editor={editor}
                   buttonKey="open_in_new_tab"
-                  tooltipText="Open link"
+                  tooltipText={labels.link.open}
                   icon="ExternalLink"
                   withActive={false}
                   onPressed={openInNewTab}
@@ -129,7 +131,7 @@ const LinkButtonMenu = ({ editor }: LinkButtonMenuProps) => {
                   buttonKey="remove_link"
                   iconClass="text-danger"
                   editor={editor}
-                  tooltipText="Remove link"
+                  tooltipText={labels.link.remove}
                   icon="Trash"
                   withActive={false}
                   onPressed={removeLink}
@@ -141,7 +143,7 @@ const LinkButtonMenu = ({ editor }: LinkButtonMenuProps) => {
       </Popover>
 
       <Tooltip.Content>
-        <p>{'Link'}</p>
+        <p>{labels.selection.link}</p>
       </Tooltip.Content>
     </Tooltip>
 

@@ -3,12 +3,14 @@ import { Popover, Button, Tooltip } from '@heroui/react';
 import type { Editor } from '@tiptap/react';
 import ColorButton from './ColorButton';
 import { getAvailableColorSections } from '../editor/availability';
+import { useTiptopLabels } from '../../labels';
 
 interface ColorButtonMenuProps {
   editor: Editor;
 }
 
 const ColorButtonMenu = ({ editor }: ColorButtonMenuProps) => {
+  const labels = useTiptopLabels();
   const getTextColor = useCallback(
     () => editor.getAttributes('textStyle')?.color || '',
     [editor]
@@ -43,7 +45,7 @@ const ColorButtonMenu = ({ editor }: ColorButtonMenuProps) => {
           variant="ghost"
           isIconOnly
           isDisabled={false}
-          aria-label="Color menu"
+          aria-label={labels.selection.colorMenu}
           className="text-muted"
         >
           <div className="w-full h-full flex items-center justify-center">
@@ -75,7 +77,7 @@ const ColorButtonMenu = ({ editor }: ColorButtonMenuProps) => {
         <Popover.Content placement="bottom">
           <Popover.Dialog className="px-1.5 py-2">
             <div className="flex flex-col gap-2">
-              {getAvailableColorSections(editor).map(section => (
+              {getAvailableColorSections(editor, labels).map(section => (
                 <div key={section.key} className="flex flex-col gap-1">
                   <p className="text-xs font-semibold leading-normal capitalize text-foreground px-1">
                     {section.title}
@@ -101,7 +103,7 @@ const ColorButtonMenu = ({ editor }: ColorButtonMenuProps) => {
       </Popover>
 
       <Tooltip.Content>
-        <p>{'Color/Background'}</p>
+        <p>{labels.selection.color}</p>
       </Tooltip.Content>
     </Tooltip>
 

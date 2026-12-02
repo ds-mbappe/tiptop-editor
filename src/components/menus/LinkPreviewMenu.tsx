@@ -4,8 +4,10 @@ import { Button, Separator, Tooltip } from '@heroui/react'
 import { ExternalLink, Unlink } from 'lucide-react'
 import type { Editor } from '@tiptap/react'
 import { isTextSelected, unsetLink } from '../../helpers'
+import { useTiptopLabels } from '../../labels'
 
 const LinkPreviewMenu = ({ editor }: { editor: Editor }) => {
+  const labels = useTiptopLabels().link
   const [href, setHref] = useState('')
 
   useEffect(() => {
@@ -48,14 +50,14 @@ const LinkPreviewMenu = ({ editor }: { editor: Editor }) => {
           <Button size="sm" variant="ghost" isIconOnly className="text-muted hover:text-foreground" onPress={openLink}>
             <ExternalLink size={16} />
           </Button>
-          <Tooltip.Content><p>Open link</p></Tooltip.Content>
+          <Tooltip.Content><p>{labels.open}</p></Tooltip.Content>
         </Tooltip>
 
         <Tooltip delay={0} closeDelay={0}>
           <Button size="sm" variant="ghost" isIconOnly className="text-danger hover:text-danger" onPress={removeLink}>
             <Unlink size={16} />
           </Button>
-          <Tooltip.Content><p>Remove link</p></Tooltip.Content>
+          <Tooltip.Content><p>{labels.remove}</p></Tooltip.Content>
         </Tooltip>
       </div>
     </BubbleMenu>

@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- Nothing yet.
+### Added
+
+- **`editorOptions.labels`: translate every text of the editor.** Tooltips, menus, the drag-handle menu, color names, the `/` menu (group and command titles, "No results"), the placeholder, image upload texts and errors, and toast titles. Pass only the texts to change; they are merged over the English defaults, which stay as they were. Texts with values are functions, e.g. `upload.tooLarge(sizeMb, maxMb)`. `commentMenuLabel` keeps working, as an alias of `labels.comments.addComment`.
+- New exports: `defaultLabels`, `useTiptopLabels()` and the `TiptopLabels` and `DeepPartial` types.
 
 ## 4.1.0 - 2026-12-02
 

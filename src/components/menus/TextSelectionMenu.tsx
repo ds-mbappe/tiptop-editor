@@ -10,19 +10,21 @@ import { icons } from 'lucide-react';
 import { hasTextNodeInSelection, isForbiddenNodeSelected, isTextSelected } from '../../helpers';
 import { TextSelectionMenuProps } from '../../types';
 import { getAvailableColorSections, hasExtension } from '../editor/availability';
+import { useTiptopLabels } from '../../labels';
 
 const TextSelectionMenu = ({ editor, prepend, append }: TextSelectionMenuProps) => {
+  const labels = useTiptopLabels().selection;
   const [isInTable, setIsInTable] = useState(() => editor.isActive('table'));
 
   const formattingButtons = useMemo(
     () => [
-      { icon: 'Bold',          buttonKey: 'bold',      tooltipText: 'Bold',          command: () => editor.chain().focus().toggleMark('bold').run() },
-      { icon: 'Italic',        buttonKey: 'italic',    tooltipText: 'Italic',        command: () => editor.chain().focus().toggleMark('italic').run() },
-      { icon: 'Underline',     buttonKey: 'underline', tooltipText: 'Underline',     command: () => editor.chain().focus().toggleMark('underline').run() },
-      { icon: 'Strikethrough', buttonKey: 'strike',    tooltipText: 'Strikethrough', command: () => editor.chain().focus().toggleMark('strike').run() },
-      { icon: 'CodeXml',       buttonKey: 'code',      tooltipText: 'Code',          command: () => editor.chain().focus().toggleMark('code').run() },
+      { icon: 'Bold',          buttonKey: 'bold',      tooltipText: labels.bold,      command: () => editor.chain().focus().toggleMark('bold').run() },
+      { icon: 'Italic',        buttonKey: 'italic',    tooltipText: labels.italic,    command: () => editor.chain().focus().toggleMark('italic').run() },
+      { icon: 'Underline',     buttonKey: 'underline', tooltipText: labels.underline, command: () => editor.chain().focus().toggleMark('underline').run() },
+      { icon: 'Strikethrough', buttonKey: 'strike',    tooltipText: labels.strike,    command: () => editor.chain().focus().toggleMark('strike').run() },
+      { icon: 'CodeXml',       buttonKey: 'code',      tooltipText: labels.code,      command: () => editor.chain().focus().toggleMark('code').run() },
     ].filter(btn => hasExtension(editor, btn.buttonKey)),
-    [editor]
+    [editor, labels]
   );
   const showLink = useMemo(() => hasExtension(editor, 'link'), [editor]);
   const showColors = useMemo(() => getAvailableColorSections(editor).length > 0, [editor]);

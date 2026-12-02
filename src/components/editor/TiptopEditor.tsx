@@ -17,6 +17,7 @@ import LinkPreviewMenu from '../menus/LinkPreviewMenu'
 import { CommentsEditorBridgeContext } from '../comment/context'
 import CommentMark from '../../extensions/comment/CommentMark'
 import NodeCommentExtension from '../../extensions/comment/NodeCommentExtension'
+import { mergeLabels, TiptopLabelsContext } from '../../labels'
 
 import 'prosemirror-view/style/prosemirror.css'
 
@@ -40,16 +41,29 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
       showDragHandle = true,
       showCommentMenu = false,
       commentMenuLabel,
+      labels: labelsOption,
       extraExtensions = [],
       editable,
       ...tiptapEditorOptions
     } = editorOptions
 
+    // Merged by value (function labels by their source), so inline objects keep the same labels
+    const labelsKey = JSON.stringify([commentMenuLabel, labelsOption], (_key, value) => typeof value === 'function' ? String(value) : value)
+    const labels = useMemo(
+      () => mergeLabels(commentMenuLabel ? { comments: { addComment: commentMenuLabel } } : undefined, labelsOption),
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by value, see above
+      [labelsKey]
+    )
+    // Read by extensions when they need a text, so new labels never recreate the editor
+    const labelsRef = useRef(labels)
+    labelsRef.current = labels
+    const getLabels = useCallback(() => labelsRef.current, [])
+
     // Read on every `/` query, so a new `slashCommands` function never recreates the editor
     const slashCommandsRef = useRef(slashCommands)
     slashCommandsRef.current = slashCommands
     const getSlashCommandGroups = useCallback((currentEditor: Editor): SlashCommandGroup[] => {
-      const defaults = getAvailableCommandGroups(currentEditor)
+      const defaults = getAvailableCommandGroups(currentEditor, labelsRef.current)
       return slashCommandsRef.current ? slashCommandsRef.current(defaults, currentEditor) : defaults
     }, [])
 
@@ -60,9 +74,9 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
     const defaultExtensionsConfigRef = useRef(defaultExtensionsConfig)
     defaultExtensionsConfigRef.current = defaultExtensionsConfig
     const builtInExtensions = useMemo(
-      () => createDefaultExtensions({ ...defaultExtensionsConfigRef.current, getSlashCommandGroups }),
+      () => createDefaultExtensions({ ...defaultExtensionsConfigRef.current, getSlashCommandGroups, getLabels }),
       // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by value, see above
-      [defaultExtensionsKey, getSlashCommandGroups]
+      [defaultExtensionsKey, getSlashCommandGroups, getLabels]
     )
 
     const commentExtensions = useMemo(
@@ -165,35 +179,37 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
 
     return (
       <TiptopEditorContext.Provider value={editor}>
-        <Wrapper {...wrapperProps}>
-          {renderTiptopSlot(slots.editorTop, editor)}
-          {editor &&
-            <>
-              <div ref={dragHandleHostRef} style={{ display: 'contents' }}>
-                {showDragHandle ? <TiptopDragHandle editor={editor} dragHandleSlot={renderTiptopSlot(slots.dragHandleDropdown, editor)} /> : null}
-              </div>
+        <TiptopLabelsContext.Provider value={labels}>
+          <Wrapper {...wrapperProps}>
+            {renderTiptopSlot(slots.editorTop, editor)}
+            {editor &&
+              <>
+                <div ref={dragHandleHostRef} style={{ display: 'contents' }}>
+                  {showDragHandle ? <TiptopDragHandle editor={editor} dragHandleSlot={renderTiptopSlot(slots.dragHandleDropdown, editor)} /> : null}
+                </div>
 
-              <TextSelectionMenu
-                editor={editor}
-                prepend={renderTiptopSlot(slots.selectionMenuPrepend, editor)}
-                append={renderTiptopSlot(slots.selectionMenuAppend, editor)}
-              />
-              <TableSelectionMenu
-                editor={editor}
-                prepend={renderTiptopSlot(slots.tableMenuPrepend, editor)}
-                append={renderTiptopSlot(slots.tableMenuAppend, editor)}
-              />
-              <LinkPreviewMenu editor={editor} />
-              {showCommentMenu && <CommentSelectionMenu editor={editor} label={commentMenuLabel} />}
-            </>
-          }
-          <EditorContent
-            {...rest}
-            className={cn(className, disableDefaultContainer ? 'tiptop-editor-no-padding' : null)}
-            editor={editor}
-          />
-          {renderTiptopSlot(slots.editorBottom, editor)}
-        </Wrapper>
+                <TextSelectionMenu
+                  editor={editor}
+                  prepend={renderTiptopSlot(slots.selectionMenuPrepend, editor)}
+                  append={renderTiptopSlot(slots.selectionMenuAppend, editor)}
+                />
+                <TableSelectionMenu
+                  editor={editor}
+                  prepend={renderTiptopSlot(slots.tableMenuPrepend, editor)}
+                  append={renderTiptopSlot(slots.tableMenuAppend, editor)}
+                />
+                <LinkPreviewMenu editor={editor} />
+                {showCommentMenu && <CommentSelectionMenu editor={editor} />}
+              </>
+            }
+            <EditorContent
+              {...rest}
+              className={cn(className, disableDefaultContainer ? 'tiptop-editor-no-padding' : null)}
+              editor={editor}
+            />
+            {renderTiptopSlot(slots.editorBottom, editor)}
+          </Wrapper>
+        </TiptopLabelsContext.Provider>
       </TiptopEditorContext.Provider>
     )
   }

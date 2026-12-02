@@ -7,6 +7,7 @@ import {
 import type { SlashCommandGroupProps, SlashCommandGroupCommandsProps, KeyDownRef } from '../../types';
 import { cn, Separator } from '@heroui/react';
 import CommandIcon from '../../components/ui/CommandIcon';
+import { useTiptopLabels } from '../../labels';
 
 const SlashCommandList = forwardRef<KeyDownRef, {
   items: SlashCommandGroupProps[];
@@ -14,6 +15,7 @@ const SlashCommandList = forwardRef<KeyDownRef, {
 }>(({ items, command }, ref) => {
   const flatItems: SlashCommandGroupCommandsProps[] = items.flatMap(group => group.commands);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const labels = useTiptopLabels().slash;
 
   useImperativeHandle(ref, () => ({
     onKeyDown({ event }: { event: KeyboardEvent }) {
@@ -61,7 +63,7 @@ const SlashCommandList = forwardRef<KeyDownRef, {
 
   return (
     <div
-      aria-label="Command menu"
+      aria-label={labels.menu}
       className='w-[200px] bg-background border shadow rounded-2xl flex flex-col gap-2 p-2.5 relative overflow-y-auto'
       style={{ maxHeight: 'var(--slash-available-height, none)' }}
     >
@@ -107,7 +109,7 @@ const SlashCommandList = forwardRef<KeyDownRef, {
         ))
       ) : (
         <p className="text-muted text-sm">
-          {'No results'}
+          {labels.noResults}
         </p>
       )}
     </div>

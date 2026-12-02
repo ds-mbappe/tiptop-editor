@@ -351,7 +351,9 @@ export function EditorWithSlots() {
 - `showCommentMenu`
   Enables the comment system (see [Comments](#comments)). Default: `false`.
 - `commentMenuLabel`
-  Tooltip text of the "Add comment" button shown on text selection. Default: `"Add comment"`.
+  Tooltip text of the "Add comment" button shown on text selection. Default: `"Add comment"`. Same as `labels.comments.addComment`.
+- `labels`
+  Translate the editor's texts (see [Translating the editor](#translating-the-editor-labels)).
 - `extraExtensions`, `builtInExtensions`, `slashCommands`
   See [Extending the Editor](#extending-the-editor).
 - `imgUploadUrl`
@@ -360,6 +362,33 @@ export function EditorWithSlots() {
   Locates the image URL in the server response. Accepts a top-level key, a dot-separated path, a path array, or a resolver function.
 - `imgUploadHeaders`
   Custom HTTP headers sent with every image upload request (e.g. `Authorization`).
+
+## Translating the editor (labels)
+
+Every text the editor shows (tooltips, menus, the `/` menu, color names, the placeholder, image upload messages, toasts) comes from `editorOptions.labels`. Pass only the texts you want to change: they are merged over the English defaults, exported as `defaultLabels`.
+
+```tsx
+import { TiptopEditor, type TiptopLabels, type DeepPartial } from 'tiptop-editor'
+
+const fr: DeepPartial<TiptopLabels> = {
+  placeholder: "Écrivez quelque chose, ou tapez '/' pour les commandes.",
+  selection: { bold: 'Gras', italic: 'Italique', link: 'Lien' },
+  link: { placeholder: 'Saisissez un lien…', set: 'Valider', open: 'Ouvrir le lien', remove: 'Supprimer le lien' },
+  colors: { text: { title: 'Couleur du texte', red: 'Texte rouge' } },
+  slash: {
+    noResults: 'Aucun résultat',
+    groups: { typography: 'Typographie', insert: 'Insérer' },
+    commands: { heading1: { title: 'Titre 1' }, table: { title: 'Tableau' } },
+  },
+  upload: {
+    tooLarge: (sizeMb, maxMb) => `Fichier trop lourd : ${sizeMb} Mo. Taille maximale : ${maxMb} Mo.`,
+  },
+}
+
+<TiptopEditor editorOptions={{ labels: fr }} />
+```
+
+Texts with values are functions (`upload.unsupportedType(type)`, `upload.tooLarge(sizeMb, maxMb)`). The `/` menu matches what the user types against the translated titles. A `slashCommands` function receives the translated groups and still has the last word. Inside your own slots, `useTiptopLabels()` returns the editor's current labels. See the `TiptopLabels` type for the full list of keys.
 
 ## Built-in Extensions
 

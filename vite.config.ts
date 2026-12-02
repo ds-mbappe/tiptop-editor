@@ -44,7 +44,7 @@ export default defineConfig({
       insertTypesEntry: true,
       tsconfigPath: './tsconfig.app.json',
       // Playground, stories and tests are not part of the public API
-      exclude: ['src/App.tsx', 'src/main.tsx', 'src/**/*.stories.tsx', 'src/**/*.test.ts', 'src/**/*.test.tsx'],
+      exclude: ['src/App.tsx', 'src/main.tsx', 'src/**/*.stories.tsx', 'src/**/*.test.ts', 'src/**/*.test.tsx', 'src/test/**'],
     }),
     clientDirectivePlugin(),
     // `npm run build:analyze` writes a bundle report to stats.html
@@ -82,5 +82,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['src/test/setup.ts'],
   },
 })
