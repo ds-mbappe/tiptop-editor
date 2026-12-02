@@ -5,12 +5,14 @@ import EditorButton from '../ui/EditorButton';
 import Icon from '../ui/Icon';
 import type { icons } from 'lucide-react';
 import { hasExtension } from '../editor/availability';
+import { useTiptopLabels } from '../../labels';
 
 interface MoreOptionsButtonMenuProps {
   editor: Editor;
 }
 
 const MoreOptionsButtonMenu = ({ editor }: MoreOptionsButtonMenuProps) => {
+  const labels = useTiptopLabels().selection;
   const computeIsActive = useCallback(() => {
     return (
       editor.isActive('subscript') ||
@@ -39,17 +41,17 @@ const MoreOptionsButtonMenu = ({ editor }: MoreOptionsButtonMenuProps) => {
       {
         key: 'superscript',
         icon: 'Superscript' as keyof typeof icons,
-        tooltipText: 'Superscript',
+        tooltipText: labels.superscript,
         command: () => editor.chain().focus().toggleSuperscript().run(),
       },
       {
         key: 'subscript',
         icon: 'Subscript' as keyof typeof icons,
-        tooltipText: 'Subscript',
+        tooltipText: labels.subscript,
         command: () => editor.chain().focus().toggleSubscript().run(),
       },
     ].filter(btn => hasExtension(editor, btn.key)),
-    [editor]
+    [editor, labels]
   );
 
   const alignButtons = useMemo(
@@ -57,29 +59,29 @@ const MoreOptionsButtonMenu = ({ editor }: MoreOptionsButtonMenuProps) => {
       {
         key: 'left',
         icon: 'AlignLeft' as keyof typeof icons,
-        tooltipText: 'Align left',
+        tooltipText: labels.alignLeft,
         command: () => editor.chain().focus().setTextAlign('left').run(),
       },
       {
         key: 'center',
         icon: 'AlignCenter' as keyof typeof icons,
-        tooltipText: 'Align center',
+        tooltipText: labels.alignCenter,
         command: () => editor.chain().focus().setTextAlign('center').run(),
       },
       {
         key: 'right',
         icon: 'AlignRight' as keyof typeof icons,
-        tooltipText: 'Align right',
+        tooltipText: labels.alignRight,
         command: () => editor.chain().focus().setTextAlign('right').run(),
       },
       {
         key: 'justify',
         icon: 'AlignJustify' as keyof typeof icons,
-        tooltipText: 'Align justify',
+        tooltipText: labels.alignJustify,
         command: () => editor.chain().focus().setTextAlign('justify').run(),
       },
     ].filter(() => hasExtension(editor, 'textAlign')),
-    [editor]
+    [editor, labels]
   );
 
   return (
@@ -91,7 +93,7 @@ const MoreOptionsButtonMenu = ({ editor }: MoreOptionsButtonMenuProps) => {
           variant="ghost"
           isIconOnly
           isDisabled={false}
-          aria-label="More options"
+          aria-label={labels.moreOptions}
           className="text-muted hover:text-foreground
             data-[active=true]:bg-default/45 data-[active=true]:text-accent
             data-[active=true]:hover:bg-default/45 data-[active=true]:hover:text-foreground"
@@ -137,7 +139,7 @@ const MoreOptionsButtonMenu = ({ editor }: MoreOptionsButtonMenuProps) => {
       </Popover>
 
       <Tooltip.Content>
-        <p>{'More tools'}</p>
+        <p>{labels.moreTools}</p>
       </Tooltip.Content>
     </Tooltip>
 

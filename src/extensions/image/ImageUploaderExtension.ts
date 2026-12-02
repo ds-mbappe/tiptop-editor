@@ -2,6 +2,7 @@ import { Editor, Extension } from '@tiptap/core'
 import FileHandler from '@tiptap/extension-file-handler'
 import { getValueAtPath, showToast, updateNodeByPos, uploadWithProgress } from '../../helpers'
 import { ImageUploaderExtensionOptions, ImageUploaderExtensionStorage } from '../../types'
+import { defaultLabels } from '../../labels'
 
 declare module '@tiptap/core' {
   interface Storage {
@@ -22,6 +23,7 @@ export const ImageUploaderExtension = Extension.create<ImageUploaderExtensionOpt
       imgUploadHeaders: undefined,
       allowedMimeTypes: ['image/jpeg', 'image/png', 'image/jpg'],
       maxFileSize: 5 * 1024 * 1024, // 5MB in bytes
+      getLabels: () => defaultLabels,
     }
   },
 
@@ -64,23 +66,24 @@ export const ImageUploaderExtension = Extension.create<ImageUploaderExtensionOpt
 
     return {
       uploadImageFromFile: (editor: Editor, file: File, id: string, updateExisting?: boolean, pos?: number) => {
-        const { imgUploadUrl, imgUploadResponseKey, imgUploadHeaders, allowedMimeTypes, maxFileSize } = this.options
+        const { imgUploadUrl, imgUploadResponseKey, imgUploadHeaders, allowedMimeTypes, maxFileSize, getLabels } = this.options
+        const labels = getLabels()
 
         if (!file) return
 
         let errorMessage = null
 
         if (!allowedMimeTypes?.includes(file.type)) {
-          errorMessage = `Unsupported file type: ${file.type}`
+          errorMessage = labels.upload.unsupportedType(file.type)
         } else if (file.size >= maxFileSize) {
           const maxSizeMB = Math.round(maxFileSize / (1024 * 1024))
           const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2)
-          errorMessage = `File too large: ${fileSizeMB}MB. Maximum size is ${maxSizeMB}MB.`
+          errorMessage = labels.upload.tooLarge(fileSizeMB, maxSizeMB)
         }
         
         if (errorMessage) {
           if (!updateExisting) {
-            showToast('Error', 'danger', errorMessage)
+            showToast(labels.toast.error, 'danger', errorMessage)
             return
           }
 
@@ -130,7 +133,7 @@ export const ImageUploaderExtension = Extension.create<ImageUploaderExtensionOpt
           uploadCancelTokens.delete(id)
         }
 
-        const handleError = (message = 'Upload failed') => {
+        const handleError = (message = labels.upload.failed) => {
           if (!hasToken()) return
           updateNode({ uploading: false, failed: true, errorMessage: message, progress: 0 })
           uploadCancelTokens.delete(id)
@@ -140,7 +143,7 @@ export const ImageUploaderExtension = Extension.create<ImageUploaderExtensionOpt
           updateNodeByPos(
             editor,
             { id, pos },
-            { uploading: false, failed: true, errorMessage: 'Upload cancelled', progress: 0 }
+            { uploading: false, failed: true, errorMessage: labels.upload.cancelled, progress: 0 }
           )
           uploadCancelTokens.delete(id)
         }
@@ -216,6 +219,7 @@ export const ImageUploaderExtension = Extension.create<ImageUploaderExtensionOpt
               onProgress: handleProgress,
               signal: abortController.signal,
               headers: imgUploadHeaders,
+              networkErrorMessage: labels.upload.networkError,
             })
 
             // Check if cancelled after upload completes
@@ -233,7 +237,7 @@ export const ImageUploaderExtension = Extension.create<ImageUploaderExtensionOpt
               ? imgUploadResponseKey(response)
               : getValueAtPath(response, imgUploadResponseKey)
 
-            if (!uploadedUrl) throw new Error('No URL returned from server')
+            if (!uploadedUrl) throw new Error(labels.upload.noUrl)
             if (typeof uploadedUrl !== 'string') throw new Error('The upload response resolver must return a string URL')
 
             handleSuccess(uploadedUrl)

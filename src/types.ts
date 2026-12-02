@@ -62,6 +62,130 @@ export interface TiptopBuiltInExtensions {
   image?: false
 }
 
+/** Every key optional, at any depth (functions are kept as they are). */
+export type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends (...args: never[]) => unknown ? T[K] : T[K] extends object ? DeepPartial<T[K]> : T[K]
+}
+
+type ColorLabels = {
+  title: string
+  default: string
+  gray: string
+  brown: string
+  orange: string
+  yellow: string
+  green: string
+  blue: string
+  purple: string
+  pink: string
+  red: string
+}
+
+type SlashCommandLabel = { title: string; description: string }
+
+/** Every user-facing text of the editor. English defaults: `defaultLabels`. */
+export interface TiptopLabels {
+  /** Shown in an empty editor (`builtInExtensions.placeholder.placeholder` wins when set). */
+  placeholder: string
+  /** Text selection bubble menu. */
+  selection: {
+    bold: string
+    italic: string
+    underline: string
+    strike: string
+    code: string
+    link: string
+    linkMenu: string
+    color: string
+    colorMenu: string
+    moreTools: string
+    moreOptions: string
+    superscript: string
+    subscript: string
+    alignLeft: string
+    alignCenter: string
+    alignRight: string
+    alignJustify: string
+  }
+  link: {
+    placeholder: string
+    set: string
+    open: string
+    remove: string
+  }
+  table: {
+    menu: string
+    addColumnBefore: string
+    addColumnAfter: string
+    deleteColumn: string
+    addRowAbove: string
+    addRowBelow: string
+    deleteRow: string
+    mergeCells: string
+    splitCell: string
+    toggleHeaderRow: string
+    toggleHeaderColumn: string
+    deleteTable: string
+  }
+  /** Color menus: names of the text colors and of the background (highlight) colors. */
+  colors: {
+    text: ColorLabels
+    highlight: ColorLabels
+  }
+  /** Block menu opened from the drag handle. */
+  dragHandle: {
+    color: string
+    colorList: string
+    transformInto: string
+    resetFormatting: string
+    duplicate: string
+    copyToClipboard: string
+    delete: string
+    deleteShortcut: string
+  }
+  slash: {
+    menu: string
+    noResults: string
+    groups: { typography: string; format: string; insert: string }
+    commands: {
+      paragraph: SlashCommandLabel
+      heading1: SlashCommandLabel
+      heading2: SlashCommandLabel
+      heading3: SlashCommandLabel
+      bulletList: SlashCommandLabel
+      orderedList: SlashCommandLabel
+      taskList: SlashCommandLabel
+      blockquote: SlashCommandLabel
+      codeBlock: SlashCommandLabel
+      horizontalRule: SlashCommandLabel
+      imageUploader: SlashCommandLabel
+      table: SlashCommandLabel
+    }
+  }
+  emoji: {
+    noResults: string
+  }
+  upload: {
+    clickToUpload: string
+    dragAndDrop: string
+    maxFileSize: string
+    unsupportedType: (type: string) => string
+    tooLarge: (sizeMb: string, maxMb: number) => string
+    failed: string
+    cancelled: string
+    networkError: string
+    noUrl: string
+  }
+  /** Titles of the toast notifications. */
+  toast: {
+    error: string
+    info: string
+  }
+  comments: {
+    addComment: string
+  }
+}
+
 export type ImageUploadResponseResolver =
   | string
   | string[]
@@ -108,8 +232,14 @@ export type TiptopEditorOptions = Omit<Partial<UseEditorOptions & {
  * @default false
  */
   showCommentMenu?: boolean
-  /** Label for the "Add comment" tooltip in the selection bubble menu. @default "Add comment" */
+  /** Same as `labels.comments.addComment`, which wins when both are set. @default "Add comment" */
   commentMenuLabel?: string
+  /**
+   * Translate or reword the editor's texts. Merged deeply over `defaultLabels` (English),
+   * so only the strings you pass change. Explicit `slashCommands` customizations win.
+   * @example { placeholder: 'Écrivez…', selection: { bold: 'Gras' } }
+   */
+  labels?: DeepPartial<TiptopLabels>
   /**
  * Additional Tiptap extensions to append after the built-in editor set.
  * Use this to add feature-specific extensions like AI commands or collaboration.
@@ -370,6 +500,8 @@ export interface ImageUploaderExtensionOptions {
   allowedMimeTypes?: string[]
   maxFileSize: number
   imgUploadHeaders?: Record<string, string>
+  /** Returns the editor's current labels (upload errors and toasts). */
+  getLabels: () => TiptopLabels
 }
 
 export interface ImageUploaderExtensionStorage {

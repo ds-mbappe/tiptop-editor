@@ -2,6 +2,7 @@ import { Tooltip, Button } from '@heroui/react'
 import { MessageSquarePlus } from 'lucide-react'
 import { useTiptopEditor } from '../editor/TiptopEditorContext'
 import { useComments } from './useComments'
+import { useTiptopLabels } from '../../labels'
 
 /**
  * A button meant to be placed in the `selectionMenuAppend` slot.
@@ -11,6 +12,7 @@ import { useComments } from './useComments'
 const CommentButton = () => {
   const editor = useTiptopEditor()
   const comments = useComments()
+  const labels = useTiptopLabels()
 
   if (!editor || !comments) return null
 
@@ -40,7 +42,7 @@ const CommentButton = () => {
         <MessageSquarePlus size={16} />
       </Button>
       <Tooltip.Content>
-        <p>Add comment</p>
+        <p>{labels.comments.addComment}</p>
       </Tooltip.Content>
     </Tooltip>
   )

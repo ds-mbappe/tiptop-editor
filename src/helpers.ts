@@ -4,7 +4,8 @@ import { AllSelection, EditorState, NodeSelection, TextSelection } from '@tiptap
 import { CellSelection } from '@tiptap/pm/tables';
 import { CodeBlock } from './extensions/CodeBlock';
 import HorizontalRule from './extensions/HorizontalRule';
-import type { DocumentMap, DocumentNode, DocumentWord, SlashCommandGroupCommandsProps, TargetedUpdate, TargetedUpdateReplacement } from './types';
+import type { DocumentMap, DocumentNode, DocumentWord, SlashCommandGroupCommandsProps, TargetedUpdate, TargetedUpdateReplacement, TiptopLabels } from './types';
+import { defaultLabels } from './labels';
 import { Fragment, Node } from '@tiptap/pm/model';
 import { toast } from '@heroui/react';
 
@@ -223,7 +224,7 @@ export const copyNodeTextContent = (editor: Editor) => {
   });
 }
 
-export const deleteNode = (editor: Editor) => {
+export const deleteNode = (editor: Editor, labels: TiptopLabels = defaultLabels) => {
   const { state } = editor
   const { selection } = state
 
@@ -238,7 +239,7 @@ export const deleteNode = (editor: Editor) => {
     editor?.storage.imageUploaderExtension.cancelUpload(editor, attrs.id)
     editor.view.focus()
 
-    if (attrs?.uploading) showToast('Info', 'accent', 'Upload cancelled.')
+    if (attrs?.uploading) showToast(labels.toast.info, 'accent', labels.upload.cancelled)
 
     return
   }
@@ -403,7 +404,7 @@ export const unsetLink = (editor: Editor) => {
   }
 }
 
-export const uploadWithProgress = async ({ file, url, onProgress, signal, headers }: { file: File, url: string, onProgress: (percent: number) => boolean | void, signal?: AbortSignal, headers?: Record<string, string> }): Promise<Record<string, unknown>> => {
+export const uploadWithProgress = async ({ file, url, onProgress, signal, headers, networkErrorMessage = defaultLabels.upload.networkError }: { file: File, url: string, onProgress: (percent: number) => boolean | void, signal?: AbortSignal, headers?: Record<string, string>, networkErrorMessage?: string }): Promise<Record<string, unknown>> => {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     
@@ -443,7 +444,7 @@ export const uploadWithProgress = async ({ file, url, onProgress, signal, header
     })
 
     xhr.addEventListener('error', () => {
-      reject(new Error('Network error during upload'))
+      reject(new Error(networkErrorMessage))
     })
 
     xhr.addEventListener('abort', () => {

@@ -2,12 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Button, Popover, Separator } from '@heroui/react'
 import type { Editor } from '@tiptap/react'
 import Icon from '../ui/Icon'
+import { useTiptopLabels } from '../../labels'
 
 interface TableButtonMenuProps {
   editor: Editor
 }
 
 const TableButtonMenu = ({ editor }: TableButtonMenuProps) => {
+  const labels = useTiptopLabels().table
   const [menuOpened, setMenuOpened] = useState(false)
   const [, setSelectionVersion] = useState(0)
 
@@ -34,19 +36,19 @@ const TableButtonMenu = ({ editor }: TableButtonMenuProps) => {
         actions: [
           {
             key: 'add-column-before',
-            label: 'Col before',
+            label: labels.addColumnBefore,
             command: () => editor.chain().focus().addColumnBefore().run(),
             canRun: () => canRun(() => editor.can().chain().focus().addColumnBefore().run()),
           },
           {
             key: 'add-column-after',
-            label: 'Col after',
+            label: labels.addColumnAfter,
             command: () => editor.chain().focus().addColumnAfter().run(),
             canRun: () => canRun(() => editor.can().chain().focus().addColumnAfter().run()),
           },
           {
             key: 'delete-column',
-            label: 'Delete col',
+            label: labels.deleteColumn,
             command: () => editor.chain().focus().deleteColumn().run(),
             canRun: () => canRun(() => editor.can().chain().focus().deleteColumn().run()),
           },
@@ -57,19 +59,19 @@ const TableButtonMenu = ({ editor }: TableButtonMenuProps) => {
         actions: [
           {
             key: 'add-row-before',
-            label: 'Row above',
+            label: labels.addRowAbove,
             command: () => editor.chain().focus().addRowBefore().run(),
             canRun: () => canRun(() => editor.can().chain().focus().addRowBefore().run()),
           },
           {
             key: 'add-row-after',
-            label: 'Row below',
+            label: labels.addRowBelow,
             command: () => editor.chain().focus().addRowAfter().run(),
             canRun: () => canRun(() => editor.can().chain().focus().addRowAfter().run()),
           },
           {
             key: 'delete-row',
-            label: 'Delete row',
+            label: labels.deleteRow,
             command: () => editor.chain().focus().deleteRow().run(),
             canRun: () => canRun(() => editor.can().chain().focus().deleteRow().run()),
           },
@@ -80,32 +82,32 @@ const TableButtonMenu = ({ editor }: TableButtonMenuProps) => {
         actions: [
           {
             key: 'merge-cells',
-            label: 'Merge',
+            label: labels.mergeCells,
             command: () => editor.chain().focus().mergeCells().run(),
             canRun: () => canRun(() => editor.can().chain().focus().mergeCells().run()),
           },
           {
             key: 'split-cell',
-            label: 'Split',
+            label: labels.splitCell,
             command: () => editor.chain().focus().splitCell().run(),
             canRun: () => canRun(() => editor.can().chain().focus().splitCell().run()),
           },
           {
             key: 'toggle-header-row',
-            label: 'Header row',
+            label: labels.toggleHeaderRow,
             command: () => editor.chain().focus().toggleHeaderRow().run(),
             canRun: () => canRun(() => editor.can().chain().focus().toggleHeaderRow().run()),
           },
           {
             key: 'toggle-header-column',
-            label: 'Header col',
+            label: labels.toggleHeaderColumn,
             command: () => editor.chain().focus().toggleHeaderColumn().run(),
             canRun: () => canRun(() => editor.can().chain().focus().toggleHeaderColumn().run()),
           },
         ],
       },
     ]
-  }, [editor])
+  }, [editor, labels])
 
   if (!isActive) {
     return null
@@ -117,7 +119,7 @@ const TableButtonMenu = ({ editor }: TableButtonMenuProps) => {
         size="sm"
         variant="ghost"
         isIconOnly
-        aria-label="Table controls"
+        aria-label={labels.menu}
         className="text-muted hover:text-foreground data-[active=true]:bg-default/45 data-[active=true]:text-accent data-[active=true]:hover:bg-default/45 data-[active=true]:hover:text-foreground"
       >
         <Icon name="Table2" />
@@ -162,7 +164,7 @@ const TableButtonMenu = ({ editor }: TableButtonMenuProps) => {
                 setMenuOpened(false)
               }}
             >
-              Delete table
+              {labels.deleteTable}
             </Button>
           </div>
         </Popover.Dialog>

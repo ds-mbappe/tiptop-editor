@@ -16,7 +16,7 @@ import ImageUploaderExtension from '../../extensions/image/ImageUploaderExtensio
 import HorizontalRule from '../../extensions/HorizontalRule'
 import SlashCommand from '../../extensions/slashCommand/SlashCommand'
 import { createSlashCommandSuggestion } from '../../extensions/slashCommand/SlashCommandSuggestion'
-import type { ImageUploadResponseResolver, SlashCommandGroup, TiptopBuiltInExtensions } from '../../types'
+import type { ImageUploadResponseResolver, SlashCommandGroup, TiptopBuiltInExtensions, TiptopLabels } from '../../types'
 
 interface CreateDefaultExtensionsOptions {
   imgUploadUrl?: string
@@ -25,6 +25,8 @@ interface CreateDefaultExtensionsOptions {
   builtInExtensions?: TiptopBuiltInExtensions
   /** Returns the slash menu groups for an editor; called on every `/` query. */
   getSlashCommandGroups: (editor: Editor) => SlashCommandGroup[]
+  /** Returns the editor's current labels. */
+  getLabels: () => TiptopLabels
 }
 
 type KitOptions = Record<string, unknown>
@@ -66,6 +68,7 @@ export const createDefaultExtensions = ({
   imgUploadHeaders,
   builtInExtensions: config = {},
   getSlashCommandGroups,
+  getLabels,
 }: CreateDefaultExtensionsOptions): Extensions => {
   const extensions: Extensions = [
     StarterKit.configure({
@@ -79,7 +82,7 @@ export const createDefaultExtensions = ({
   }
 
   add(config.lists, options => ListKit.configure(options))
-  add(config.placeholder, options => Placeholder.configure({ placeholder: "Write something, or type '/' for commands.", ...options }))
+  add(config.placeholder, options => Placeholder.configure({ placeholder: () => getLabels().placeholder, ...options }))
   add(config.horizontalRule, options => HorizontalRule.configure(options))
   add(config.codeBlock, options => CodeBlockLowlight.configure({ lowlight, ...options }))
   // TextStyle carries the color mark; it stays registered even without the color feature
@@ -95,7 +98,7 @@ export const createDefaultExtensions = ({
   if (config.image !== false) {
     extensions.push(
       ImageUploader,
-      ImageUploaderExtension.configure({ imgUploadUrl, imgUploadResponseKey, imgUploadHeaders }),
+      ImageUploaderExtension.configure({ imgUploadUrl, imgUploadResponseKey, imgUploadHeaders, getLabels }),
     )
   }
 

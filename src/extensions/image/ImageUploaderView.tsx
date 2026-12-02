@@ -4,12 +4,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../../components/ui/Icon'
 import { Button, cn } from '@heroui/react'
 import { showToast } from '../../helpers'
+import { useTiptopLabels } from '../../labels'
 
 const ImageUploaderView = (props: NodeViewProps) => {
   const dragCounter = useRef<number>(0);
   const selectedFile = useRef<File>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false)
+  const labels = useTiptopLabels()
 
   const { editor, node } = props
   const { uploading, src, failed, progress, selectMedia, id, errorMessage, name, size } = node.attrs
@@ -84,7 +86,7 @@ const ImageUploaderView = (props: NodeViewProps) => {
   const cancelUpload = () => {
     const pos = typeof props.getPos === 'function' ? props.getPos() : undefined
     editor?.storage.imageUploaderExtension.cancelUpload(editor, id, pos)
-    showToast('Info', 'accent', 'Upload cancelled')
+    showToast(labels.toast.info, 'accent', labels.upload.cancelled)
   }
 
   // Always prevent default drop behavior, even when uploading
@@ -97,7 +99,7 @@ const ImageUploaderView = (props: NodeViewProps) => {
 
   useEffect(() => {
     if (failed || errorMessage) {
-      showToast('Error', 'danger', errorMessage)
+      showToast(labels.toast.error, 'danger', errorMessage)
       
       props.updateAttributes({
         failed: false,
@@ -105,7 +107,7 @@ const ImageUploaderView = (props: NodeViewProps) => {
         errorMessage: null,
       })
     }
-  }, [failed, errorMessage, props])
+  }, [failed, errorMessage, props, labels])
 
   return (
     <NodeViewWrapper
@@ -147,13 +149,13 @@ const ImageUploaderView = (props: NodeViewProps) => {
             <div className='flex flex-col items-center justify-center gap-1'>
               <span className='text-foreground-700 font-normal text-sm'>
                 <span className='underline'>
-                  {'Click to upload '}
+                  {`${labels.upload.clickToUpload} `}
                 </span>
-                {'or drag and drop'}
+                {labels.upload.dragAndDrop}
               </span>
 
               <span className='text-foreground-400 font-medium text-xs'>
-                {'Maximum file size 5MB.'}
+                {labels.upload.maxFileSize}
               </span>
             </div>
           </div>
