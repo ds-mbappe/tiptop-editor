@@ -1,6 +1,66 @@
 import type { Extensions, JSONContent } from "@tiptap/core"
 import type { Editor, EditorContentProps, Range, UseEditorOptions } from "@tiptap/react"
 import type { icons } from "lucide-react"
+import type { ReactElement } from "react"
+import type { StarterKitOptions } from "@tiptap/starter-kit"
+import type { ListKitOptions } from "@tiptap/extension-list"
+import type { PlaceholderOptions } from "@tiptap/extensions"
+import type { CodeBlockLowlightOptions } from "@tiptap/extension-code-block-lowlight"
+import type { HorizontalRuleOptions } from "@tiptap/extension-horizontal-rule"
+import type { HighlightOptions } from "@tiptap/extension-highlight"
+import type { TextAlignOptions } from "@tiptap/extension-text-align"
+import type { SubscriptExtensionOptions } from "@tiptap/extension-subscript"
+import type { SuperscriptExtensionOptions } from "@tiptap/extension-superscript"
+import type { EmojiOptions } from "@tiptap/extension-emoji"
+import type { TableKitOptions } from "@tiptap/extension-table"
+import type { ColorOptions } from "@tiptap/extension-text-style"
+
+/** Name of a [lucide](https://lucide.dev/icons) icon, e.g. `'Heading1'`. */
+export type LucideIconName = keyof typeof icons
+
+/** A lucide icon name, or any React element (e.g. `<MyIcon />`). */
+export type TiptopIcon = LucideIconName | ReactElement
+
+/**
+ * StarterKit options managed by their own `builtInExtensions` key
+ * (`lists`, `codeBlock`, `horizontalRule`) and therefore not accepted under `starterKit`.
+ */
+type ManagedStarterKitKeys = 'bulletList' | 'orderedList' | 'listItem' | 'listKeymap' | 'codeBlock' | 'horizontalRule'
+
+/**
+ * Configure or disable the extensions the editor ships with.
+ * Each key accepts `false` (disable the extension **and** the UI that goes with it)
+ * or options passed to the extension's `.configure()`, merged over the editor's defaults.
+ */
+export interface TiptopBuiltInExtensions {
+  /**
+   * StarterKit sub-extensions: `bold`, `italic`, `underline`, `strike`, `code`, `heading`,
+   * `blockquote`, `link`, `undoRedo`, `dropcursor`, `gapcursor`, `trailingNode`… each accepts
+   * `false` or its options. Lists, code block and horizontal rule have their own keys.
+   * @example { heading: { levels: [1, 2] }, link: { openOnClick: true }, undoRedo: false }
+   */
+  starterKit?: Partial<Omit<StarterKitOptions, ManagedStarterKitKeys>>
+  /** Bullet, ordered and task lists (`ListKit`). */
+  lists?: false | Partial<ListKitOptions>
+  /** Empty-editor placeholder. @example { placeholder: 'Start typing…' } */
+  placeholder?: false | Partial<PlaceholderOptions>
+  /** Code block with syntax highlighting (lowlight, all languages by default). */
+  codeBlock?: false | Partial<CodeBlockLowlightOptions>
+  horizontalRule?: false | Partial<HorizontalRuleOptions>
+  /** Text color. */
+  color?: false | Partial<ColorOptions>
+  /** Background (highlight) color. */
+  highlight?: false | Partial<HighlightOptions>
+  textAlign?: false | Partial<TextAlignOptions>
+  subscript?: false | Partial<SubscriptExtensionOptions>
+  superscript?: false | Partial<SuperscriptExtensionOptions>
+  /** Emoji suggestions triggered with `:`. */
+  emoji?: false | Partial<EmojiOptions>
+  /** Tables (`TableKit`) and the table menu. */
+  table?: false | Partial<TableKitOptions>
+  /** Image upload block (configure uploads with `imgUploadUrl` & co). */
+  image?: false
+}
 
 export type ImageUploadResponseResolver =
   | string
@@ -53,9 +113,23 @@ export type TiptopEditorOptions = Omit<Partial<UseEditorOptions & {
   /**
  * Additional Tiptap extensions to append after the built-in editor set.
  * Use this to add feature-specific extensions like AI commands or collaboration.
+ * To replace a built-in extension, disable it in `builtInExtensions` first.
  * @default undefined
  */
   extraExtensions?: Extensions
+  /**
+   * Configure or disable the built-in extensions. Disabling one also removes its UI
+   * (slash commands, menu buttons).
+   * @example { table: false, starterKit: { heading: { levels: [1, 2] } } }
+   */
+  builtInExtensions?: TiptopBuiltInExtensions
+  /**
+   * Customize the slash (`/`) menu. Receives the built-in groups (already filtered
+   * to the enabled extensions) and returns the groups to show: add, remove,
+   * reorder or rename entries. Read on every `/`, so changes apply immediately.
+   * @example (groups) => [...groups, { key: 'custom', title: 'Custom', commands: [myCommand] }]
+   */
+  slashCommands?: (defaultGroups: SlashCommandGroup[], editor: Editor) => SlashCommandGroup[]
 }>, 'extensions'>
 
 export interface EditorButtonProps {
@@ -73,10 +147,14 @@ export interface EditorButtonProps {
 }
 
 export interface SlashCommandGroupCommandsProps {
+  /** Unique key. Built-in keys: `paragraph`, `heading1`-`heading3`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `codeBlock`, `horizontalRule`, `imageUploader`, `table`. */
   key: string,
   title: string,
-  icon: string,
+  icon: TiptopIcon,
   description?: string,
+  /** Extra words matched by the `/` query, besides the title. */
+  keywords?: string[],
+  /** Runs the command. Delete `range` first to remove the typed `/query`. */
   command: ({ editor, range }: { editor: Editor, range: Range }) => void
 }
 
@@ -85,6 +163,11 @@ export interface SlashCommandGroupProps {
   title: string,
   commands: SlashCommandGroupCommandsProps[]
 }
+
+/** One entry of the slash (`/`) menu. */
+export type SlashCommandItem = SlashCommandGroupCommandsProps
+/** A titled group of entries in the slash (`/`) menu. */
+export type SlashCommandGroup = SlashCommandGroupProps
 
 export type TiptopEditorProps = Omit<EditorContentProps, 'editor'> & {
   /**

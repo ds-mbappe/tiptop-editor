@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/react';
 import EditorButton from '../ui/EditorButton';
 import Icon from '../ui/Icon';
 import type { icons } from 'lucide-react';
+import { hasExtension } from '../editor/availability';
 
 interface MoreOptionsButtonMenuProps {
   editor: Editor;
@@ -47,7 +48,7 @@ const MoreOptionsButtonMenu = ({ editor }: MoreOptionsButtonMenuProps) => {
         tooltipText: 'Subscript',
         command: () => editor.chain().focus().toggleSubscript().run(),
       },
-    ],
+    ].filter(btn => hasExtension(editor, btn.key)),
     [editor]
   );
 
@@ -77,7 +78,7 @@ const MoreOptionsButtonMenu = ({ editor }: MoreOptionsButtonMenuProps) => {
         tooltipText: 'Align justify',
         command: () => editor.chain().focus().setTextAlign('justify').run(),
       },
-    ],
+    ].filter(() => hasExtension(editor, 'textAlign')),
     [editor]
   );
 
@@ -114,7 +115,9 @@ const MoreOptionsButtonMenu = ({ editor }: MoreOptionsButtonMenuProps) => {
                 />
               ))}
 
-              <Separator orientation="vertical" className="h-6" />
+              {scriptButtons.length > 0 && alignButtons.length > 0 && (
+                <Separator orientation="vertical" className="h-6" />
+              )}
 
               {alignButtons.map(btn => (
                 <EditorButton

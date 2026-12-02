@@ -9,6 +9,7 @@ import TableButtonMenu from './TableButtonMenu';
 import { icons } from 'lucide-react';
 import { hasTextNodeInSelection, isForbiddenNodeSelected, isTextSelected } from '../../helpers';
 import { TextSelectionMenuProps } from '../../types';
+import { getAvailableColorSections, hasExtension } from '../editor/availability';
 
 const TextSelectionMenu = ({ editor, prepend, append }: TextSelectionMenuProps) => {
   const [isInTable, setIsInTable] = useState(() => editor.isActive('table'));
@@ -20,7 +21,13 @@ const TextSelectionMenu = ({ editor, prepend, append }: TextSelectionMenuProps) 
       { icon: 'Underline',     buttonKey: 'underline', tooltipText: 'Underline',     command: () => editor.chain().focus().toggleMark('underline').run() },
       { icon: 'Strikethrough', buttonKey: 'strike',    tooltipText: 'Strikethrough', command: () => editor.chain().focus().toggleMark('strike').run() },
       { icon: 'CodeXml',       buttonKey: 'code',      tooltipText: 'Code',          command: () => editor.chain().focus().toggleMark('code').run() },
-    ],
+    ].filter(btn => hasExtension(editor, btn.buttonKey)),
+    [editor]
+  );
+  const showLink = useMemo(() => hasExtension(editor, 'link'), [editor]);
+  const showColors = useMemo(() => getAvailableColorSections(editor).length > 0, [editor]);
+  const showMoreOptions = useMemo(
+    () => ['superscript', 'subscript', 'textAlign'].some(name => hasExtension(editor, name)),
     [editor]
   );
 
@@ -66,13 +73,13 @@ const TextSelectionMenu = ({ editor, prepend, append }: TextSelectionMenuProps) 
           </div>
         ))}
 
-        <Separator orientation='vertical' className='h-6' />
+        {formattingButtons.length > 0 && <Separator orientation='vertical' className='h-6' />}
 
-        <LinkButtonMenu editor={editor} />
+        {showLink && <LinkButtonMenu editor={editor} />}
 
-        <ColorButtonMenu editor={editor} />
+        {showColors && <ColorButtonMenu editor={editor} />}
 
-        <Separator orientation='vertical' className='h-6' />
+        {(showLink || showColors) && <Separator orientation='vertical' className='h-6' />}
 
         {isInTable && (
           <>
@@ -88,7 +95,7 @@ const TextSelectionMenu = ({ editor, prepend, append }: TextSelectionMenuProps) 
           </div>
         )}
 
-        <MoreOptionsButtonMenu editor={editor} />
+        {showMoreOptions && <MoreOptionsButtonMenu editor={editor} />}
       </div>
     </BubbleMenu>
   );

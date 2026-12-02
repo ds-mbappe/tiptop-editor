@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button, Dropdown, Label } from '@heroui/react'
-import { MessageSquarePlus } from 'lucide-react'
+import { Megaphone, MessageSquarePlus } from 'lucide-react'
+import { Node, mergeAttributes } from '@tiptap/core'
 import TiptopEditor from './TiptopEditor'
 import { useTiptopEditor } from './TiptopEditorContext'
 import { CommentsProvider } from '../comment/CommentsContext'
 import { useComments } from '../comment/useComments'
+import type { SlashCommandItem } from '../../types'
 
 const defaultContent = `
   <h1>Tiptop Editor</h1>
@@ -231,4 +233,61 @@ export const WithComments: Story = {
       </div>
     </CommentsProvider>
   ),
+}
+
+// ─── Custom extension ────────────────────────────────────────────────────────
+
+/** A minimal custom block: a highlighted note. */
+const Callout = Node.create({
+  name: 'callout',
+  group: 'block',
+  content: 'inline*',
+  defining: true,
+  parseHTML: () => [{ tag: 'div[data-type="callout"]' }],
+  renderHTML: ({ HTMLAttributes }) => [
+    'div',
+    mergeAttributes(HTMLAttributes, {
+      'data-type': 'callout',
+      class: 'my-4 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3',
+    }),
+    0,
+  ],
+})
+
+const calloutCommand: SlashCommandItem = {
+  key: 'callout',
+  title: 'Callout',
+  icon: <Megaphone className="h-4 w-4" />,
+  keywords: ['note', 'tip', 'warning'],
+  command: ({ editor, range }) => {
+    editor.chain().focus().deleteRange(range).setNode('callout').run()
+  },
+}
+
+const customExtensionContent = `
+  <h1>Custom extension</h1>
+  <p>This editor adds a <strong>Callout</strong> block and turns off tables, emoji and images.</p>
+  <div data-type="callout">Type <code>/callout</code> (or <code>/note</code>) on a new line to insert one of these.</div>
+  <p>Headings are limited to two levels, so <code>/heading 3</code> is gone from the menu.</p>
+`
+
+export const WithCustomExtension: Story = {
+  args: {
+    editorOptions: {
+      content: customExtensionContent,
+      immediatelyRender: false,
+      builtInExtensions: {
+        table: false,
+        emoji: false,
+        image: false,
+        starterKit: { heading: { levels: [1, 2] } },
+        placeholder: { placeholder: 'Type / for commands, including /callout' },
+      },
+      extraExtensions: [Callout],
+      slashCommands: groups => [
+        ...groups,
+        { key: 'custom', title: 'Custom', commands: [calloutCommand] },
+      ],
+    },
+  },
 }

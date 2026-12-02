@@ -3,7 +3,6 @@ import { Editor, posToDOMRect, ReactRenderer } from '@tiptap/react'
 import { PluginKey } from '@tiptap/pm/state'
 
 import SlashCommandList from './SlashCommandList'
-import { commandGroups } from '../../constants'
 import type { KeyDownRef, SlashCommandGroupCommandsProps, SlashCommandGroupProps } from '../../types'
 import type { SuggestionKeyDownProps, SuggestionProps } from '@tiptap/suggestion'
 import type { SlashCommandSuggestionOptions } from './SlashCommand'
@@ -35,31 +34,26 @@ const updatePosition = (editor: Editor, element: HTMLElement) => {
   })
 }
 
-const SlashCommandSuggestion: SlashCommandSuggestionOptions = {
+const matchesQuery = (item: SlashCommandGroupCommandsProps, query: string) => {
+  const normalizedQuery = query.toLocaleLowerCase().trim()
+  return [item.title, ...(item.keywords ?? [])]
+    .some(label => label.toLocaleLowerCase().trim().startsWith(normalizedQuery))
+}
+
+/**
+ * Builds the slash menu suggestion. `getGroups` is called on every `/` query, so
+ * the menu always reflects the editor's enabled extensions and the latest
+ * `slashCommands` customization.
+ */
+export const createSlashCommandSuggestion = (
+  getGroups: (editor: Editor) => SlashCommandGroupProps[],
+): SlashCommandSuggestionOptions => ({
   pluginKey: new PluginKey('slashCommand'),
 
-  items: ({ query }: { query: string }) => {
-    const groupsWithFilteredCommands = commandGroups.map(group => ({
-      ...group,
-      commands: group.commands
-        .filter(item => {
-          const labelNormalized = item.title.toLocaleLowerCase().trim()
-          const queryNormalized = query.toLocaleLowerCase().trim()
-
-          return labelNormalized.startsWith(queryNormalized)
-        })
-    }));
-
-    const withoutEmptyGroups = groupsWithFilteredCommands.filter(group => {
-      if (group.commands.length > 0) {
-        return true
-      }
-
-      return false
-    })
-
-    return withoutEmptyGroups;
-  },
+  items: ({ query, editor }) =>
+    getGroups(editor)
+      .map(group => ({ ...group, commands: group.commands.filter(item => matchesQuery(item, query)) }))
+      .filter(group => group.commands.length > 0),
 
   render: () => {
     let reactRenderer: ReactRenderer<KeyDownRef, { items: SlashCommandGroupProps[]; command: (item: SlashCommandGroupCommandsProps) => void }>
@@ -129,6 +123,4 @@ const SlashCommandSuggestion: SlashCommandSuggestionOptions = {
       },
     }
   },
-}
-
-export default SlashCommandSuggestion
+})

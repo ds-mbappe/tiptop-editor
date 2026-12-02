@@ -37,7 +37,7 @@ export const useDuplicateExtensionWarnings = (
     lastWarningSignatureRef.current = warningSignature
 
     const quotedNames = duplicateExtensionNames.map(name => `'${name}'`).join(', ')
-    const message = `Duplicate extension names found in extraExtensions: [${quotedNames}]. extraExtensions is additive only; duplicate names can cause unstable behavior.`
+    const message = `Duplicate extension names found in extraExtensions: [${quotedNames}]. extraExtensions is additive only; duplicate names can cause unstable behavior. To replace a built-in extension, disable it first with editorOptions.builtInExtensions (e.g. { codeBlock: false }).`
 
     console.warn(`[tiptop-editor warn]: ${message}`)
   }, [duplicateExtensionNames, warningSignature])

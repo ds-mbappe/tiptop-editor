@@ -6,8 +6,7 @@ import {
 } from 'react';
 import type { SlashCommandGroupProps, SlashCommandGroupCommandsProps, KeyDownRef } from '../../types';
 import { cn, Separator } from '@heroui/react';
-import { icons } from 'lucide-react';
-import Icon from '../../components/ui/Icon';
+import CommandIcon from '../../components/ui/CommandIcon';
 
 const SlashCommandList = forwardRef<KeyDownRef, {
   items: SlashCommandGroupProps[];
@@ -82,6 +81,7 @@ const SlashCommandList = forwardRef<KeyDownRef, {
                 return (
                   <button
                     key={item.key}
+                    type='button'
                     className={cn(
                       'w-full h-8 rounded-lg flex gap-1.5 items-center p-2 bg-transparent hover:bg-default/10 cursor-pointer text-muted transition-all',
                       selectedIndex === globalIndex
@@ -91,7 +91,7 @@ const SlashCommandList = forwardRef<KeyDownRef, {
                     onClick={() => selectItem(globalIndex)}
                   >
                     <div>
-                      <Icon name={item.icon as keyof typeof icons} />
+                      <CommandIcon icon={item.icon} />
                     </div>
 
                     <span className='text-sm'>{item.title}</span>

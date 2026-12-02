@@ -1,6 +1,6 @@
 import React from 'react'
 import { Header, Label, ListBox, Separator } from '@heroui/react'
-import { colorSections } from '../../constants'
+import { getAvailableColorSections } from './availability'
 import type { Editor } from '@tiptap/react'
 import ColorIcon from '../ui/ColorIcon'
 
@@ -24,6 +24,8 @@ const DragHandleColorList = ({ editor, onCloseMenu }: { editor: Editor, onCloseM
 
     onCloseMenu()
   }
+
+  const colorSections = getAvailableColorSections(editor)
 
   return (
     <ListBox aria-label='Color list' onAction={(key) => applyColor(key as string)}>

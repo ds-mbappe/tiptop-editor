@@ -1,4 +1,5 @@
 import type { Editor, Range } from "@tiptap/react"
+import type { SlashCommandGroup } from "./types"
 
 export const colorSections = [
   {
@@ -37,7 +38,7 @@ export const colorSections = [
   },
 ]
 
-export const commandGroups = [
+export const commandGroups: SlashCommandGroup[] = [
   {
     key: 'typography',
     title: 'Typography',
