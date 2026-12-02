@@ -34,7 +34,7 @@ const CommentButton = () => {
         size="sm"
         variant="ghost"
         isIconOnly
-        className="text-muted hover:text-foreground"
+        className="tt:text-muted tt:hover:text-foreground"
         onPress={handlePress}
       >
         <MessageSquarePlus size={16} />

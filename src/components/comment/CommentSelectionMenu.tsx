@@ -40,7 +40,7 @@ const CommentSelectionMenu = ({ editor, label = 'Add comment' }: { editor: Edito
             size="sm"
             variant="ghost"
             isIconOnly
-            className="text-muted hover:text-foreground"
+            className="tt:text-muted tt:hover:text-foreground"
             onPress={handleAddComment}
           >
             <MessageSquarePlus size={16} />

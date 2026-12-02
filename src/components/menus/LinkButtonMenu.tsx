@@ -74,17 +74,17 @@ const LinkButtonMenu = ({ editor }: LinkButtonMenuProps) => {
           isIconOnly
           isDisabled={false}
           aria-label="Link menu"
-          className="text-muted hover:text-foreground data-[active=true]:bg-default/45 data-[active=true]:text-accent data-[active=true]:hover:bg-default/45 data-[active=true]:hover:text-foreground"
+          className="tt:text-muted tt:hover:text-foreground tt:data-[active=true]:bg-default/45 tt:data-[active=true]:text-accent tt:data-[active=true]:hover:bg-default/45 tt:data-[active=true]:hover:text-foreground"
         >
           <Icon name="Link" />
         </Button>
 
         <Popover.Content placement="bottom">
-          <Popover.Dialog className="p-1.5">
-            <div className="flex items-center gap-1">
-              <div className="relative flex flex-wrap items-stretch">
+          <Popover.Dialog className="tt:p-1.5">
+            <div className="tt:flex tt:items-center tt:gap-1">
+              <div className="tt:relative tt:flex tt:flex-wrap tt:items-stretch">
                 <input
-                  className="block w-full h-8 text-sm font-normal leading-1.5 px-2 py-1.5 bg-none appearance-none outline-none"
+                  className="tt:block tt:w-full tt:h-8 tt:text-sm tt:font-normal tt:leading-1.5 tt:px-2 tt:py-1.5 tt:bg-none tt:appearance-none tt:outline-none"
                   placeholder="Enter a link..."
                   autoComplete="off"
                   autoCorrect="off"
@@ -108,9 +108,9 @@ const LinkButtonMenu = ({ editor }: LinkButtonMenuProps) => {
                 onPressed={addLink}
               />
 
-              <Separator orientation="vertical" className="h-6" />
+              <Separator orientation="vertical" className="tt:h-6" />
 
-              <div className="flex items-center gap-1.5">
+              <div className="tt:flex tt:items-center tt:gap-1.5">
                 <EditorButton
                   isIconOnly
                   isDisabled={!linkValue}
@@ -127,7 +127,7 @@ const LinkButtonMenu = ({ editor }: LinkButtonMenuProps) => {
                   isDisabled={!linkValue}
                   variant="danger-soft"
                   buttonKey="remove_link"
-                  iconClass="text-danger"
+                  iconClass="tt:text-danger"
                   editor={editor}
                   tooltipText="Remove link"
                   icon="Trash"

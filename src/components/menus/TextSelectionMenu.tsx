@@ -53,14 +53,14 @@ const TextSelectionMenu = ({ editor, prepend, append }: TextSelectionMenuProps) 
     }}>
       <div className='bubble-menu'>
         {prepend && (
-          <div className='flex items-center gap-1'>
+          <div className='tt:flex tt:items-center tt:gap-1'>
             {prepend}
-            <Separator orientation='vertical' className='h-6' />
+            <Separator orientation='vertical' className='tt:h-6' />
           </div>
         )}
 
         {formattingButtons.map(btn => (
-          <div key={btn.buttonKey} className='flex items-center gap-0.5'>
+          <div key={btn.buttonKey} className='tt:flex tt:items-center tt:gap-0.5'>
             <EditorButton
               isIconOnly
               withActive
@@ -73,25 +73,25 @@ const TextSelectionMenu = ({ editor, prepend, append }: TextSelectionMenuProps) 
           </div>
         ))}
 
-        {formattingButtons.length > 0 && <Separator orientation='vertical' className='h-6' />}
+        {formattingButtons.length > 0 && <Separator orientation='vertical' className='tt:h-6' />}
 
         {showLink && <LinkButtonMenu editor={editor} />}
 
         {showColors && <ColorButtonMenu editor={editor} />}
 
-        {(showLink || showColors) && <Separator orientation='vertical' className='h-6' />}
+        {(showLink || showColors) && <Separator orientation='vertical' className='tt:h-6' />}
 
         {isInTable && (
           <>
             <TableButtonMenu editor={editor} />
-            <Separator orientation='vertical' className='h-6' />
+            <Separator orientation='vertical' className='tt:h-6' />
           </>
         )}
 
         {append && (
-          <div className='flex items-center gap-1'>
+          <div className='tt:flex tt:items-center tt:gap-1'>
             {append}
-            <Separator orientation='vertical' className='h-6' />
+            <Separator orientation='vertical' className='tt:h-6' />
           </div>
         )}
 

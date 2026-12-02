@@ -44,11 +44,11 @@ const ColorButtonMenu = ({ editor }: ColorButtonMenuProps) => {
           isIconOnly
           isDisabled={false}
           aria-label="Color menu"
-          className="text-muted"
+          className="tt:text-muted"
         >
-          <div className="w-full h-full flex items-center justify-center">
+          <div className="tt:w-full tt:h-full tt:flex tt:items-center tt:justify-center">
             <span
-              className="relative w-5 h-5 flex items-center justify-center border rounded-full transition-transform duration-200 ease-in-out"
+              className="tt:relative tt:w-5 tt:h-5 tt:flex tt:items-center tt:justify-center tt:border tt:rounded-full tt:transition-transform tt:duration-200 tt:ease-in-out"
               style={{
                 borderColor: textAndBorderColor,
                 backgroundColor: backgroundColor,
@@ -73,14 +73,14 @@ const ColorButtonMenu = ({ editor }: ColorButtonMenuProps) => {
         </Button>
 
         <Popover.Content placement="bottom">
-          <Popover.Dialog className="px-1.5 py-2">
-            <div className="flex flex-col gap-2">
+          <Popover.Dialog className="tt:px-1.5 tt:py-2">
+            <div className="tt:flex tt:flex-col tt:gap-2">
               {getAvailableColorSections(editor).map(section => (
-                <div key={section.key} className="flex flex-col gap-1">
-                  <p className="text-xs font-semibold leading-normal capitalize text-foreground px-1">
+                <div key={section.key} className="tt:flex tt:flex-col tt:gap-1">
+                  <p className="tt:text-xs tt:font-semibold tt:leading-normal tt:capitalize tt:text-foreground tt:px-1">
                     {section.title}
                   </p>
-                  <div className="grid grid-cols-5 grid-rows-2 gap-0.5">
+                  <div className="tt:grid tt:grid-cols-5 tt:grid-rows-2 tt:gap-0.5">
                     {section.colors.map(c => (
                       <ColorButton
                         key={c.color}

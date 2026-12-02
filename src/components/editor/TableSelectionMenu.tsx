@@ -28,17 +28,17 @@ const TableSelectionMenu = ({ editor, prepend, append }: TextSelectionMenuProps)
       >
         {prepend && (
           <>
-            <div className="flex items-center gap-1">
+            <div className="tt:flex tt:items-center tt:gap-1">
               {prepend}
             </div>
-            <Separator orientation="vertical" className="h-6" />
+            <Separator orientation="vertical" className="tt:h-6" />
           </>
         )}
         <TableButtonMenu editor={editor} />
         {append && (
           <>
-            <Separator orientation="vertical" className="h-6" />
-            <div className="flex items-center gap-1">
+            <Separator orientation="vertical" className="tt:h-6" />
+            <div className="tt:flex tt:items-center tt:gap-1">
               {append}
             </div>
           </>

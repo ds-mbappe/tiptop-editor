@@ -62,14 +62,14 @@ const SlashCommandList = forwardRef<KeyDownRef, {
   return (
     <div
       aria-label="Command menu"
-      className='w-[200px] bg-background border shadow rounded-2xl flex flex-col gap-2 p-2.5 relative overflow-y-auto'
+      className='tt:w-[200px] tt:bg-background tt:border tt:shadow tt:rounded-2xl tt:flex tt:flex-col tt:gap-2 tt:p-2.5 tt:relative tt:overflow-y-auto'
       style={{ maxHeight: 'var(--slash-available-height, none)' }}
     >
       {items.length > 0 ? (
         items.map((group, groupIndex) => (
-          <div key={group.key} className='flex flex-col gap-2'>
-            <div className='w-full items-start flex flex-col gap-1'>
-              <p className='px-1 text-sm font-medium text-foreground'>
+          <div key={group.key} className='tt:flex tt:flex-col tt:gap-2'>
+            <div className='tt:w-full tt:items-start tt:flex tt:flex-col tt:gap-1'>
+              <p className='tt:px-1 tt:text-sm tt:font-medium tt:text-foreground'>
                 {group.title}
               </p>
 
@@ -83,10 +83,10 @@ const SlashCommandList = forwardRef<KeyDownRef, {
                     key={item.key}
                     type='button'
                     className={cn(
-                      'w-full h-8 rounded-lg flex gap-1.5 items-center p-2 bg-transparent hover:bg-default/10 cursor-pointer text-muted transition-all',
+                      'tt:w-full tt:h-8 tt:rounded-lg tt:flex tt:gap-1.5 tt:items-center tt:p-2 tt:bg-transparent tt:hover:bg-default/10 tt:cursor-pointer tt:text-muted tt:transition-all',
                       selectedIndex === globalIndex
-                        ? 'bg-default/10 text-accent'
-                        : 'hover:text-foreground'
+                        ? 'tt:bg-default/10 tt:text-accent'
+                        : 'tt:hover:text-foreground'
                     )}
                     onClick={() => selectItem(globalIndex)}
                   >
@@ -94,7 +94,7 @@ const SlashCommandList = forwardRef<KeyDownRef, {
                       <CommandIcon icon={item.icon} />
                     </div>
 
-                    <span className='text-sm'>{item.title}</span>
+                    <span className='tt:text-sm'>{item.title}</span>
                   </button>
                 );
               })}
@@ -106,7 +106,7 @@ const SlashCommandList = forwardRef<KeyDownRef, {
           </div>
         ))
       ) : (
-        <p className="text-muted text-sm">
+        <p className="tt:text-muted tt:text-sm">
           {'No results'}
         </p>
       )}
