@@ -1,6 +1,7 @@
 import { cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import Icon, { toIconFileName } from './Icon'
+import Icon from './Icon'
+import { toIconFileName } from './iconFileName'
 
 afterEach(cleanup)
 
