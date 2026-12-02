@@ -187,13 +187,26 @@ const MARK_RULES: Record<string, Rule[]> = {
     { tag: 'u' },
     { style: 'text-decoration', consuming: false, getAttrs: s => ((s as string).includes('underline') ? {} : false) },
   ],
-  highlight: [{ tag: 'mark' }],
+  // A background colour on any element (a pasted <span style="background-color: …">) is a highlight too; a
+  // transparent or white background is no highlight.
+  highlight: [{ tag: 'mark' }, { style: 'background-color', getAttrs: v => highlightColor(v as string) }],
   subscript: [{ tag: 'sub' }, { style: 'vertical-align', getAttrs: v => (v !== 'sub' ? false : null) }],
   superscript: [{ tag: 'sup' }, { style: 'vertical-align', getAttrs: v => (v !== 'super' ? false : null) }],
   comment: [{ tag: 'span[data-comment-id]' }],
 }
 
 /** Tiptap's injectExtensionAttributesToParseRule. */
+const NO_HIGHLIGHT = /^(transparent|initial|inherit|unset|none|#fff(fff)?|white|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(,\s*1(\.0+)?\s*)?\)|rgba\([^)]*,\s*0(\.0+)?\s*\))$/i
+
+/**
+ * The highlight colour of a `background-color` style, or false for a background that is no highlight
+ * (transparent, white, inherited, fully transparent rgba).
+ */
+export function highlightColor(value: string): { color: string } | false {
+  const color = (value ?? '').replace(/\s*!important\s*$/i, '').trim()
+  return color && !NO_HIGHLIGHT.test(color) ? { color } : false
+}
+
 function withAttrs(rule: Rule, attrs: [string, AttrParser | null][]): Rule {
   if ('style' in rule && rule.style) return rule
   const tagRule = rule as TagParseRule

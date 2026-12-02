@@ -3,6 +3,7 @@ import { Placeholder } from '@tiptap/extensions'
 import { ListKit } from '@tiptap/extension-list'
 import { TableKit } from '@tiptap/extension-table'
 import Highlight from '@tiptap/extension-highlight'
+import { highlightColor } from '../../schema/html/rules'
 import StarterKit from '@tiptap/starter-kit'
 import Subscript from '@tiptap/extension-subscript'
 import Superscript from '@tiptap/extension-superscript'
@@ -55,7 +56,12 @@ export const createDefaultExtensions = ({
   CodeBlock,
   TextStyle,
   Color,
-  Highlight.configure({
+  // A pasted background colour (`<span style="background-color: …">`) is a highlight, as in the schema codec.
+  Highlight.extend({
+    parseHTML() {
+      return [{ tag: 'mark' }, { style: 'background-color', getAttrs: (value) => highlightColor(value as string) }]
+    },
+  }).configure({
     multicolor: true,
   }),
   TextAlign.configure({
