@@ -144,14 +144,56 @@ Available ref methods:
 
 ## Extending the Editor
 
-There are two extension points:
+There are four extension points, from smallest to largest:
 
-- `editorOptions.extraExtensions`
-  Appends custom Tiptap extensions after the built-in set.
-- `slots`
-  Lets you inject custom React UI around the editor and inside the selection menus.
+| Option | Use it to |
+|--------|-----------|
+| `editorOptions.builtInExtensions` | Configure or turn off the extensions the editor ships with |
+| `editorOptions.extraExtensions` | Add your own Tiptap extensions |
+| `editorOptions.slashCommands` | Add, remove or reorder entries in the `/` menu |
+| `slots` | Inject your own React UI around the editor and inside its menus |
 
-### Add custom Tiptap extensions
+A complete example (a custom "Callout" block in the `/` menu) is in the **With Custom Extension** story of the [live demo](https://ds-mbappe.github.io/tiptop-editor/).
+
+### Configure or turn off built-in extensions
+
+Each key takes `false` to turn the extension off, or options passed to its `.configure()`, merged over the editor's defaults. Turning an extension off also removes its UI: its `/` commands, its "Transform into" entries and its menu buttons.
+
+```tsx
+<TiptopEditor
+  editorOptions={{
+    builtInExtensions: {
+      table: false,
+      emoji: false,
+      starterKit: {
+        heading: { levels: [1, 2] },     // `/heading 3` disappears
+        link: { openOnClick: true },
+        undoRedo: false,                 // e.g. when using collaboration
+      },
+      placeholder: { placeholder: 'Start typing…' },
+    },
+  }}
+/>
+```
+
+| Key | Extension | Notes |
+|-----|-----------|-------|
+| `starterKit` | Tiptap `StarterKit` | Per sub-extension: `bold`, `italic`, `underline`, `strike`, `code`, `heading`, `blockquote`, `link`, `undoRedo`, `dropcursor`, `gapcursor`, `trailingNode`… Each accepts `false` or its options. |
+| `lists` | `ListKit` | Bullet, ordered and task lists |
+| `placeholder` | `Placeholder` | |
+| `codeBlock` | `CodeBlockLowlight` | Syntax highlighting with all lowlight languages |
+| `horizontalRule` | `HorizontalRule` | |
+| `color` | `Color` | Text color |
+| `highlight` | `Highlight` | Background color (multicolor) |
+| `textAlign` | `TextAlign` | Paragraphs and headings |
+| `subscript` / `superscript` | `Subscript` / `Superscript` | |
+| `emoji` | `Emoji` | Suggestions triggered with `:` |
+| `table` | `TableKit` | Resizable tables and the table menu |
+| `image` | Image upload block | `false` only; configure uploads with `imgUploadUrl` & co |
+
+The configuration is compared by value: passing a new object with the same content on every render does not recreate the editor.
+
+### Add your own Tiptap extensions
 
 ```tsx
 import { Extension } from '@tiptap/core'
@@ -173,7 +215,41 @@ export function EditorWithExtraExtensions() {
 }
 ```
 
-`extraExtensions` is additive only. If you pass an extension with the same name as one of the built-in extensions, the editor logs a warning in the console, because duplicate extension names can lead to unstable behavior.
+`extraExtensions` is additive. To **replace** a built-in extension, turn it off first and then add yours, for example `builtInExtensions: { codeBlock: false }` with your own code block in `extraExtensions`. The editor's menus keep working with a replacement as long as it keeps the same name and commands (e.g. a code block named `codeBlock` with `toggleCodeBlock`), which is the case for extensions built on the original Tiptap one. An extension that duplicates a built-in which is still enabled logs a console warning, because duplicate names lead to unstable behavior.
+
+### Add commands to the `/` menu
+
+`slashCommands` receives the built-in groups (already limited to the enabled extensions) and returns the groups to show. Add your own, remove or reorder entries:
+
+```tsx
+import { Megaphone } from 'lucide-react'
+import { TiptopEditor, type SlashCommandItem } from 'tiptop-editor'
+
+const calloutCommand: SlashCommandItem = {
+  key: 'callout',
+  title: 'Callout',
+  icon: <Megaphone className="h-4 w-4" />,  // or a lucide icon name, e.g. 'Megaphone'
+  keywords: ['note', 'tip'],                // `/note` finds it too
+  command: ({ editor, range }) => {
+    editor.chain().focus().deleteRange(range).setNode('callout').run()
+  },
+}
+
+<TiptopEditor
+  editorOptions={{
+    extraExtensions: [Callout],             // your Tiptap node
+    slashCommands: (groups) => [
+      ...groups,
+      { key: 'custom', title: 'Custom', commands: [calloutCommand] },
+    ],
+  }}
+/>
+```
+
+- Always delete `range` first: it contains the `/query` the user typed.
+- To remove an entry: `groups.map(g => ({ ...g, commands: g.commands.filter(c => c.key !== 'table') }))`. Built-in keys are `paragraph`, `heading1`–`heading3`, `bulletList`, `orderedList`, `taskList`, `blockquote`, `codeBlock`, `horizontalRule`, `imageUploader` and `table`.
+- The function runs each time the menu opens, so it can depend on state; changing it never recreates the editor.
+- Custom commands appear in the `/` menu only. The drag handle's "Transform into" list keeps the built-in block types.
 
 ### Add custom UI with slots
 
@@ -276,8 +352,8 @@ export function EditorWithSlots() {
   Enables the comment system (see [Comments](#comments)). Default: `false`.
 - `commentMenuLabel`
   Tooltip text of the "Add comment" button shown on text selection. Default: `"Add comment"`.
-- `extraExtensions`
-  Appends custom Tiptap extensions after the built-in editor set.
+- `extraExtensions`, `builtInExtensions`, `slashCommands`
+  See [Extending the Editor](#extending-the-editor).
 - `imgUploadUrl`
   The URL of the server endpoint that receives image uploads.
 - `imgUploadResponseKey`
@@ -287,7 +363,7 @@ export function EditorWithSlots() {
 
 ## Built-in Extensions
 
-The package ships with these extensions enabled out of the box:
+The package ships with these extensions enabled out of the box (see [Configure or turn off built-in extensions](#configure-or-turn-off-built-in-extensions)):
 
 - `StarterKit`
 - `ListKit`

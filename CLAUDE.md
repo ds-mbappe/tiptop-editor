@@ -19,6 +19,8 @@ Project commands: `/verify-package` (test the packed library in a fresh consumer
 - **`src/index.css` ships as `dist/tiptop-editor.css` and must stay editor-only.** Never `@import "tailwindcss"` or `@import "@heroui/styles"` there: the host app loads them. Playground and Storybook get them from `src/dev.css`.
 - **HeroUI v3 variables only:** `--foreground`, `--background`, `--accent`, `--surface`… (full colors, use as `var(--x)`). The v2 names (`--heroui-*`) do not exist and silently produce transparent colors. Editor palette variables `--text-color-*` hold bare HSL channels (`hsl(var(--text-color-gray))`).
 - **Dark mode** works through HeroUI's theme variables; check both themes for visual changes.
+- **Menus follow the enabled extensions.** Any button or command tied to an extension must check it through `src/components/editor/availability.ts` (`hasExtension`, `getAvailableCommandGroups`…), so `builtInExtensions: { x: false }` never leaves a dead button. Built-in commands live in `commandGroups` (`src/constants.ts`).
+- **Editor recreation:** options that shape extensions are compared by value (`serializeEditorOptions`), so inline objects/functions don't recreate the editor; keep it that way and cover it with a test.
 - **Comments:** `CommentsProvider` shares the editor through an internal bridge context so `useCommentActions()` works outside the editor tree. Side effects (like `onCommentsChange`) belong in effects, never in state updaters.
 - **Bundles:** ES (`tiptop-editor.es.js`) + UMD as `.cjs` (the package is `"type": "module"`). Both start with `"use client"`.
 
