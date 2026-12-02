@@ -2,12 +2,22 @@
 
 ## Unreleased
 
+- Nothing yet.
+
+## 4.1.0 - 2026-12-02
+
+Diff baseline: `v4.0.0`
+
 ### Added
 
 - **`editorOptions.builtInExtensions`: configure or turn off the built-in extensions.** Each key (`starterKit`, `lists`, `placeholder`, `codeBlock`, `horizontalRule`, `color`, `highlight`, `textAlign`, `subscript`, `superscript`, `emoji`, `table`, `image`) takes `false` or the extension's options, merged over the editor's defaults. Turning one off also removes its slash commands, "Transform into" entries and menu buttons. A built-in can be replaced by turning it off and adding your own through `extraExtensions`.
 - **`editorOptions.slashCommands`: customize the `/` menu.** A function receiving the enabled built-in groups and returning the groups to show, to add your own commands (for your own extensions) or remove and reorder entries. Commands can declare `keywords` matched by the query.
 - Command icons accept a React element as well as a lucide icon name.
 - New exported types: `TiptopBuiltInExtensions`, `SlashCommandItem`, `SlashCommandGroup`, `TiptopIcon`, `LucideIconName`.
+
+### Changed
+
+- The exported type `SlashCommandGroupCommandsProps` (now also exported as `SlashCommandItem`) types `icon` as `TiptopIcon` (a lucide icon name or a React element) instead of `string`, and gains an optional `keywords` field.
 
 ### Fixed
 
