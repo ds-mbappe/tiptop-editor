@@ -1,6 +1,6 @@
 import { Editor, Extension } from '@tiptap/core'
 import FileHandler from '@tiptap/extension-file-handler'
-import { getValueAtPath, showToast, updateNodeByPos, uploadWithProgress } from '../../helpers'
+import { generateUniqueId, getValueAtPath, showToast, updateNodeByPos, uploadWithProgress } from '../../helpers'
 import { ImageUploaderExtensionOptions, ImageUploaderExtensionStorage } from '../../types'
 
 declare module '@tiptap/core' {
@@ -31,29 +31,18 @@ export const ImageUploaderExtension = Extension.create<ImageUploaderExtensionOpt
         allowedMimeTypes: this.options.allowedMimeTypes,
         // Comment this for now, because there are a lot of edge cases
         // that I have not yet accounted for
+        // A dropped image lands where it was dropped, a pasted one at the cursor; each gets its own
+        // uploader block, which shows the progress and then the image.
         onDrop: (editor, files, pos) => {
-          // if (!files?.length) return false
-          // const file = files[0]
-          // const found = getUploaderAtPos(editor.state, pos)
-          // if (found) {
-          //   const id = (found.node.attrs as Record<string, string | boolean | number>).id as string
-          //   this.storage.uploadImageFromFile(editor, file, id, true, found.pos)
-          //   return true
-          // }
-          // const id = generateUniqueId()
-          // this.storage.uploadImageFromFile(editor, file, id, false /* pos omitted for new node */)
-          // return true
+          if (!files?.length) return false
+          editor.chain().focus().setTextSelection(pos).run()
+          for (const file of files) this.storage.uploadImageFromFile(editor, file, generateUniqueId(), false)
+          return true
         },
         onPaste: (editor, files) => {
-          // Only handle paste operations that contain files
-          // if (!files || files.length === 0) return false
-          
-          // // Create new nodes for paste operations
-          // const file = files[0]
-          // const id = generateUniqueId()
-          // this.storage.uploadImageFromFile(editor, file, id, false)
-
-          // return true
+          if (!files?.length) return false
+          for (const file of files) this.storage.uploadImageFromFile(editor, file, generateUniqueId(), false)
+          return true
         },
       }),
     ]

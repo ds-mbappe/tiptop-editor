@@ -12,6 +12,13 @@ const ImageUploaderView = (props: NodeViewProps) => {
   const [isDragging, setIsDragging] = useState<boolean>(false)
 
   const { editor, node } = props
+  // The limits the uploader was configured with, so the hint and the file picker match what it accepts.
+  const uploaderOptions = editor?.extensionManager?.extensions.find((extension) => extension.name === 'imageUploaderExtension')?.options as
+    | { allowedMimeTypes?: string[]; maxFileSize?: number }
+    | undefined
+  const allowedMimeTypes = uploaderOptions?.allowedMimeTypes ?? ['image/png', 'image/jpeg', 'image/jpg']
+  const maxFileSize = uploaderOptions?.maxFileSize ?? 5 * 1024 * 1024
+  const maxSizeLabel = `${Math.round((maxFileSize / (1024 * 1024)) * 10) / 10}MB`
   const { uploading, src, failed, progress, selectMedia, id, errorMessage, name, size } = node.attrs
 
   const handleClick = () => {
@@ -131,7 +138,7 @@ const ImageUploaderView = (props: NodeViewProps) => {
           type="file"
           ref={inputRef}
           style={{ display: 'none' }}
-          accept="image/png, image/jpeg, image/jpg"
+          accept={allowedMimeTypes.join(', ')}
           onChange={handleFileChange}
         />
 
@@ -153,7 +160,7 @@ const ImageUploaderView = (props: NodeViewProps) => {
               </span>
 
               <span className='text-foreground-400 font-medium text-xs'>
-                {'Maximum file size 5MB.'}
+                {`Maximum file size ${maxSizeLabel}.`}
               </span>
             </div>
           </div>

@@ -360,6 +360,10 @@ export function EditorWithSlots() {
   Locates the image URL in the server response. Accepts a top-level key, a dot-separated path, a path array, or a resolver function.
 - `imgUploadHeaders`
   Custom HTTP headers sent with every image upload request (e.g. `Authorization`).
+- `imgUploadMaxSize`
+  The largest image accepted, in bytes. Default: `5242880` (5 MB).
+- `imgUploadMimeTypes`
+  The image MIME types accepted. Default: `['image/jpeg', 'image/png', 'image/jpg']`.
 
 ## Built-in Extensions
 
@@ -509,6 +513,21 @@ To upload files to your backend, set both `imgUploadUrl` and `imgUploadResponseK
 ```
 
 The editor sends a `POST` request with `multipart/form-data` and the file under the `file` field.
+
+Images can be picked in the upload block, dragged onto it, pasted (Ctrl+V / ⌘V) or dropped anywhere in the text. Set the limits to match your server's, so a file is refused before it is sent:
+
+```tsx
+<TiptopEditor
+  editorOptions={{
+    imgUploadUrl: '/api/upload',
+    imgUploadResponseKey: 'url',
+    imgUploadMaxSize: 10 * 1024 * 1024,
+    imgUploadMimeTypes: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'],
+  }}
+/>
+```
+
+The upload block shows the size limit and its file picker offers only the accepted types.
 
 `imgUploadResponseKey` is flexible. It supports:
 

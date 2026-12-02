@@ -22,6 +22,8 @@ interface CreateDefaultExtensionsOptions {
   imgUploadUrl?: string
   imgUploadResponseKey?: ImageUploadResponseResolver
   imgUploadHeaders?: Record<string, string>
+  imgUploadMaxSize?: number
+  imgUploadMimeTypes?: string[]
   builtInExtensions?: TiptopBuiltInExtensions
   /** Returns the slash menu groups for an editor; called on every `/` query. */
   getSlashCommandGroups: (editor: Editor) => SlashCommandGroup[]
@@ -64,6 +66,8 @@ export const createDefaultExtensions = ({
   imgUploadUrl,
   imgUploadResponseKey,
   imgUploadHeaders,
+  imgUploadMaxSize,
+  imgUploadMimeTypes,
   builtInExtensions: config = {},
   getSlashCommandGroups,
 }: CreateDefaultExtensionsOptions): Extensions => {
@@ -95,7 +99,14 @@ export const createDefaultExtensions = ({
   if (config.image !== false) {
     extensions.push(
       ImageUploader,
-      ImageUploaderExtension.configure({ imgUploadUrl, imgUploadResponseKey, imgUploadHeaders }),
+      ImageUploaderExtension.configure({
+        imgUploadUrl,
+        imgUploadResponseKey,
+        imgUploadHeaders,
+        // Left out when not given, so the extension's own defaults apply.
+        ...(imgUploadMaxSize ? { maxFileSize: imgUploadMaxSize } : {}),
+        ...(imgUploadMimeTypes?.length ? { allowedMimeTypes: imgUploadMimeTypes } : {}),
+      }),
     )
   }
 
