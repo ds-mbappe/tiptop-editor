@@ -2,10 +2,15 @@
 
 ## Unreleased
 
+- Nothing yet.
+
+## 4.1.1 - 2026-12-04
+
+Diff baseline: `v4.1.0`
+
 ### Fixed
 
-- The drag handle no longer re-registers its plugin on every render. Re-registering rebuilt every plugin view, which closed the `/` and `:` suggestion menus as they opened whenever the editor re-rendered (typing in a controlled parent, for example).
-- Tests run on a fresh install: jsdom gets `CSS.escape`, which recent `react-aria` versions call.
+- **The `/` slash menu and the `:` emoji menu closed as soon as they opened** when the editor re-rendered, for example inside a controlled form that re-renders on each change. The drag handle re-registered its plugin on every render, which rebuilt every plugin view and closed the open menu.
 
 ## 4.1.0 - 2026-12-02
 
