@@ -89,6 +89,17 @@ export type TiptopEditorOptions = Omit<Partial<UseEditorOptions & {
  */
   imgUploadHeaders?: Record<string, string>
   /**
+ * The largest image, in bytes, the uploader accepts (picked, pasted or dropped).
+ * Match your server's own limit so a file is refused before it is sent.
+ * @default 5242880 (5 MB)
+ */
+  imgUploadMaxSize?: number
+  /**
+ * The image MIME types the uploader accepts (picked, pasted or dropped).
+ * @default ['image/jpeg', 'image/png', 'image/jpg']
+ */
+  imgUploadMimeTypes?: string[]
+  /**
  * Disables the default Card wrapper and removes the editor's built-in padding.
  * Use this when you want to embed the editor inside your own layout container.
  * @default false

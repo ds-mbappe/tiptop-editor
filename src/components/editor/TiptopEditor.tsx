@@ -34,6 +34,8 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
       imgUploadUrl,
       imgUploadResponseKey,
       imgUploadHeaders,
+      imgUploadMaxSize,
+      imgUploadMimeTypes,
       builtInExtensions: builtInExtensionsConfig,
       slashCommands,
       disableDefaultContainer = false,
@@ -55,7 +57,7 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
 
     // Rebuild the built-in extensions (and therefore the editor) only when their
     // configuration changes by value: inline objects and functions are fine.
-    const defaultExtensionsConfig = { imgUploadUrl, imgUploadResponseKey, imgUploadHeaders, builtInExtensions: builtInExtensionsConfig }
+    const defaultExtensionsConfig = { imgUploadUrl, imgUploadResponseKey, imgUploadHeaders, imgUploadMaxSize, imgUploadMimeTypes, builtInExtensions: builtInExtensionsConfig }
     const defaultExtensionsKey = serializeEditorOptions(defaultExtensionsConfig)
     const defaultExtensionsConfigRef = useRef(defaultExtensionsConfig)
     defaultExtensionsConfigRef.current = defaultExtensionsConfig

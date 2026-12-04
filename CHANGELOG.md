@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-- Nothing yet.
+### Added
+
+- **`editorOptions.imgUploadMaxSize` and `editorOptions.imgUploadMimeTypes`: set the image upload limits.** They default to 5 MB and PNG/JPEG as before. The upload block's hint shows the configured size and its file picker offers only the accepted types.
+
+### Fixed
+
+- **Pasting or dropping an image into the text did nothing.** A pasted image now gets an upload block at the cursor, and a dropped one where it is dropped, each uploading with its progress, within the configured limits.
 
 ## 4.1.1 - 2026-12-04
 
