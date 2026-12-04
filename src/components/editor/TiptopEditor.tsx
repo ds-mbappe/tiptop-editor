@@ -161,7 +161,7 @@ const TiptopEditor = forwardRef<TiptopEditorHandle, TiptopEditorProps>(
     const Wrapper = disableDefaultContainer ? Fragment : Card
     const wrapperProps = disableDefaultContainer
       ? {}
-      : { className: 'w-full overflow-visible' }
+      : { className: 'tt:w-full tt:overflow-visible' }
 
     return (
       <TiptopEditorContext.Provider value={editor}>

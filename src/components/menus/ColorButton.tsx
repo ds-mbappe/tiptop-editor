@@ -47,10 +47,10 @@ const ColorButton = ({
       isDisabled={false}
       aria-label={tooltipText}
       data-active={isActive()}
-      className="text-muted data-[active=true]:bg-default/45 data-[active=true]:hover:bg-default/45"
+      className="tt:text-muted tt:data-[active=true]:bg-default/45 tt:data-[active=true]:hover:bg-default/45"
       onPress={handlePress}
     >
-      <div className="w-full h-full flex items-center justify-center">
+      <div className="tt:w-full tt:h-full tt:flex tt:items-center tt:justify-center">
         <ColorIcon color={color} bgColor={bgColor} buttonType={buttonType} />
       </div>
     </Button>

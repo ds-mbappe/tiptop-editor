@@ -38,21 +38,21 @@ const LinkPreviewMenu = ({ editor }: { editor: Editor }) => {
       shouldShow={shouldShow}
     >
       <div className="bubble-menu">
-        <span className="text-sm text-muted truncate max-w-[200px] px-1 select-none">
+        <span className="tt:text-sm tt:text-muted tt:truncate tt:max-w-[200px] tt:px-1 tt:select-none">
           {href}
         </span>
 
-        <Separator orientation="vertical" className="h-6" />
+        <Separator orientation="vertical" className="tt:h-6" />
 
         <Tooltip delay={0} closeDelay={0}>
-          <Button size="sm" variant="ghost" isIconOnly className="text-muted hover:text-foreground" onPress={openLink}>
+          <Button size="sm" variant="ghost" isIconOnly className="tt:text-muted tt:hover:text-foreground" onPress={openLink}>
             <ExternalLink size={16} />
           </Button>
           <Tooltip.Content><p>Open link</p></Tooltip.Content>
         </Tooltip>
 
         <Tooltip delay={0} closeDelay={0}>
-          <Button size="sm" variant="ghost" isIconOnly className="text-danger hover:text-danger" onPress={removeLink}>
+          <Button size="sm" variant="ghost" isIconOnly className="tt:text-danger tt:hover:text-danger" onPress={removeLink}>
             <Unlink size={16} />
           </Button>
           <Tooltip.Content><p>Remove link</p></Tooltip.Content>

@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Nothing yet.
+### Fixed
+
+- **The editor stylesheet could break the app's responsive classes.** `tiptop-editor.css` shipped plain Tailwind utilities (`.flex`, `.hidden`, `.block`, `.table`, `.container`…) in the same `utilities` layer as the app's own. Loaded after the app's stylesheet, the editor's `.flex` won over the app's `md:hidden`, so an element with `flex md:hidden` (a mobile nav bar, for example) stayed visible on desktop once the editor was loaded. The editor's utilities are now prefixed (`tt:flex`, `tt:md:hidden`), so they never match the app's classes. Nothing changes in apps.
 
 ## 4.1.1 - 2026-12-04
 

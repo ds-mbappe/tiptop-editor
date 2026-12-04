@@ -118,24 +118,24 @@ const TableButtonMenu = ({ editor }: TableButtonMenuProps) => {
         variant="ghost"
         isIconOnly
         aria-label="Table controls"
-        className="text-muted hover:text-foreground data-[active=true]:bg-default/45 data-[active=true]:text-accent data-[active=true]:hover:bg-default/45 data-[active=true]:hover:text-foreground"
+        className="tt:text-muted tt:hover:text-foreground tt:data-[active=true]:bg-default/45 tt:data-[active=true]:text-accent tt:data-[active=true]:hover:bg-default/45 tt:data-[active=true]:hover:text-foreground"
       >
         <Icon name="Table2" />
       </Button>
 
       <Popover.Content placement="bottom">
-        <Popover.Dialog className="p-1.5">
-          <div className="flex flex-col gap-1">
+        <Popover.Dialog className="tt:p-1.5">
+          <div className="tt:flex tt:flex-col tt:gap-1">
             {actionGroups.map((group, index) => (
               <React.Fragment key={group.key}>
-                <div className="grid grid-cols-2 gap-1">
+                <div className="tt:grid tt:grid-cols-2 tt:gap-1">
                   {group.actions.map((action) => (
                     <Button
                       key={action.key}
                       size="sm"
                       variant="ghost"
                       isDisabled={!action.canRun()}
-                      className="justify-start text-muted hover:text-foreground"
+                      className="tt:justify-start tt:text-muted tt:hover:text-foreground"
                       onPress={() => {
                         action.command()
                         setMenuOpened(false)
@@ -147,7 +147,7 @@ const TableButtonMenu = ({ editor }: TableButtonMenuProps) => {
                 </div>
 
                 {index < actionGroups.length - 1
-                  ? <Separator className="my-0.5" />
+                  ? <Separator className="tt:my-0.5" />
                   : null}
               </React.Fragment>
             ))}
@@ -156,7 +156,7 @@ const TableButtonMenu = ({ editor }: TableButtonMenuProps) => {
               size="sm"
               variant="danger-soft"
               isDisabled={!editor.can().chain().focus().deleteTable().run()}
-              className="justify-start text-danger"
+              className="tt:justify-start tt:text-danger"
               onPress={() => {
                 editor.chain().focus().deleteTable().run()
                 setMenuOpened(false)

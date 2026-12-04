@@ -93,9 +93,9 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
       computePositionConfig={dragHandlePositionConfig}
       onNodeChange={handleNodeChange}
     >
-      <div className='flex items-center pr-3'>
+      <div className='tt:flex tt:items-center tt:pr-3'>
         <div
-          className='w-6 h-8 rounded-2xl flex justify-center items-center px-0 py-2 bg-transparent hover:bg-default/10 cursor-grab text-muted hover:text-foreground transition-all'
+          className='tt:w-6 tt:h-8 tt:rounded-2xl tt:flex tt:justify-center tt:items-center tt:px-0 tt:py-2 tt:bg-transparent tt:hover:bg-default/10 tt:cursor-grab tt:text-muted tt:hover:text-foreground tt:transition-all'
           onClick={() => addSlashParagraphAfterCurrentBlock(editor, currentNodePos)}
         >
           <Icon name='Plus' />
@@ -110,7 +110,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
         >
           <Dropdown.Trigger>
             <div
-              className='w-6 h-8 rounded-2xl flex justify-center items-center px-0 py-2 bg-transparent hover:bg-default/10 cursor-grab text-muted hover:text-foreground transition-all'
+              className='tt:w-6 tt:h-8 tt:rounded-2xl tt:flex tt:justify-center tt:items-center tt:px-0 tt:py-2 tt:bg-transparent tt:hover:bg-default/10 tt:cursor-grab tt:text-muted tt:hover:text-foreground tt:transition-all'
             >
               <Icon name='GripVertical' />
             </div>
@@ -120,7 +120,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
             <Dropdown.Menu
               shouldCloseOnSelect={true}
               disabledKeys={dragHandleDisabledKeys}
-              className='w-[225px]'
+              className='tt:w-[225px]'
               onAction={(key) => {
                 if (key === 'duplicate_node') duplicateNode(editor)
                 else if (key === 'delete') deleteNode(editor)
@@ -134,7 +134,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                       <Dropdown.Item
                         id="color"
                         textValue='color'
-                        className='text-muted hover:text-foreground outline-none'
+                        className='tt:text-muted tt:hover:text-foreground tt:outline-none'
                       >
                         <Icon name='PaintBucket' />
                         <Label>{'Color'}</Label>
@@ -155,7 +155,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                       <Dropdown.Item
                         id="turn_into"
                         textValue='turn_into'
-                        className='text-muted hover:text-foreground outline-none'
+                        className='tt:text-muted tt:hover:text-foreground tt:outline-none'
                       >
                         <TransformIntoIcon />
                         <Label>{'Transform into'}</Label>
@@ -182,7 +182,7 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                               key={node.key}
                               id={node.key}
                               textValue={node.title}
-                              className='text-muted hover:text-foreground outline-none'
+                              className='tt:text-muted tt:hover:text-foreground tt:outline-none'
                             >
                               <CommandIcon icon={node.icon} />
                               <Label>{node.title}</Label>
@@ -198,10 +198,10 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                   ? <Dropdown.Item
                       id="reset_formatting"
                       textValue='reset_formatting'
-                      className='text-muted hover:text-foreground outline-none p-0 h-8 flex justify-center'
+                      className='tt:text-muted tt:hover:text-foreground tt:outline-none tt:p-0 tt:h-8 tt:flex tt:justify-center'
                     >
-                      <div className='w-full h-8 px-2 py-1.5 flex items-center justify-between'>
-                        <div className='flex items-center gap-2'>
+                      <div className='tt:w-full tt:h-8 tt:px-2 tt:py-1.5 tt:flex tt:items-center tt:justify-between'>
+                        <div className='tt:flex tt:items-center tt:gap-2'>
                           <Icon name='RotateCcw' />
                           <Label>{'Reset formatting'}</Label>
                         </div>
@@ -221,10 +221,10 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                 <Dropdown.Item
                   id="duplicate_node"
                   textValue='duplicate_node'
-                  className='text-muted hover:text-foreground outline-none p-0 h-8 flex justify-center'
+                  className='tt:text-muted tt:hover:text-foreground tt:outline-none tt:p-0 tt:h-8 tt:flex tt:justify-center'
                 >
-                  <div className='w-full h-8 px-2 py-1.5 flex items-center justify-between'>
-                    <div className='flex items-center gap-2'>
+                  <div className='tt:w-full tt:h-8 tt:px-2 tt:py-1.5 tt:flex tt:items-center tt:justify-between'>
+                    <div className='tt:flex tt:items-center tt:gap-2'>
                       <Icon name='Copy' />
                       <Label>{'Duplicate block'}</Label>
                     </div>
@@ -239,10 +239,10 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
                   ? <Dropdown.Item
                       id="copy_to_clipboard"
                       textValue='copy_to_clipboard'
-                      className='text-muted hover:text-foreground outline-none p-0 h-8 flex justify-center'
+                      className='tt:text-muted tt:hover:text-foreground tt:outline-none tt:p-0 tt:h-8 tt:flex tt:justify-center'
                     >
-                      <div className='w-full h-8 px-2 py-1.5 flex items-center justify-between'>
-                        <div className='flex items-center gap-2'>
+                      <div className='tt:w-full tt:h-8 tt:px-2 tt:py-1.5 tt:flex tt:items-center tt:justify-between'>
+                        <div className='tt:flex tt:items-center tt:gap-2'>
                           <Icon name='Clipboard' />
                           <Label>{'Copy to clipboard'}</Label>
                         </div>
@@ -259,10 +259,10 @@ const TiptopDragHandle = ({ editor, dragHandleSlot }: { editor: Editor, dragHand
               <Dropdown.Item
                 id="delete"
                 textValue='delete'
-                className='text-muted hover:text-foreground outline-none p-0 h-8 flex justify-center'
+                className='tt:text-muted tt:hover:text-foreground tt:outline-none tt:p-0 tt:h-8 tt:flex tt:justify-center'
               >
-                <div className='w-full h-8 px-2 py-1.5 flex items-center justify-between'>
-                  <div className='flex items-center gap-2'>
+                <div className='tt:w-full tt:h-8 tt:px-2 tt:py-1.5 tt:flex tt:items-center tt:justify-between'>
+                  <div className='tt:flex tt:items-center tt:gap-2'>
                     <Icon name='Trash' />
                     <Label>{'Delete'}</Label>
                   </div>

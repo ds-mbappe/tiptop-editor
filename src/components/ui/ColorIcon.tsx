@@ -20,7 +20,7 @@ const ColorIcon = ({
 }) => {
   return (
     <span
-      className='relative w-5 h-5 flex items-center justify-center border rounded-full transition-transform duration-200 ease-in-out'
+      className='tt:relative tt:w-5 tt:h-5 tt:flex tt:items-center tt:justify-center tt:border tt:rounded-full tt:transition-transform tt:duration-200 tt:ease-in-out'
       style={{
         borderColor: toCssColor(color, 1),
         backgroundColor: toCssColor(bgColor, 0.7),

@@ -55,17 +55,17 @@ const EmojiList = forwardRef<KeyDownRef, {
   };
 
   return (
-    <div className='w-full max-w-[250px] max-h-[500px] bg-background border shadow rounded-2xl flex flex-col gap-1 p-2.5 relative overflow-hidden'>
-      <div className='w-full flex flex-col gap-1 overflow-y-auto'>
+    <div className='tt:w-full tt:max-w-[250px] tt:max-h-[500px] tt:bg-background tt:border tt:shadow tt:rounded-2xl tt:flex tt:flex-col tt:gap-1 tt:p-2.5 tt:relative tt:overflow-hidden'>
+      <div className='tt:w-full tt:flex tt:flex-col tt:gap-1 tt:overflow-y-auto'>
         {items.length > 0 ? (
           items.map((item, index) => (
             <button
               key={item.name}
               className={cn(
-                'w-full h-7 rounded-lg flex gap-1.5 items-center p-2 bg-transparent hover:bg-default/10 cursor-pointer text-muted transition-all',
+                'tt:w-full tt:h-7 tt:rounded-lg tt:flex tt:gap-1.5 tt:items-center tt:p-2 tt:bg-transparent tt:hover:bg-default/10 tt:cursor-pointer tt:text-muted tt:transition-all',
                 selectedIndex === index
-                  ? 'bg-default/10 text-accent'
-                  : 'hover:text-foreground'
+                  ? 'tt:bg-default/10 tt:text-accent'
+                  : 'tt:hover:text-foreground'
               )}
               data-emoji-name={item.name}
               onClick={() => selectItem(index)}
@@ -73,14 +73,14 @@ const EmojiList = forwardRef<KeyDownRef, {
               {item.fallbackImage ? <img src={item.fallbackImage} width={20} height={20} alt={item.emoji} /> : item.emoji}{' '}
               <span
                 title={item.name}
-                className='text-sm text-ellipsis overflow-hidden'
+                className='tt:text-sm tt:text-ellipsis tt:overflow-hidden'
               >
                 {item.name}
               </span>
             </button>
           ))
         ) : (
-          <p className="text-muted text-sm">
+          <p className="tt:text-muted tt:text-sm">
             {'No results'}
           </p>
         )}

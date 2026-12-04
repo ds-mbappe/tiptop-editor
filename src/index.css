@@ -12,8 +12,12 @@
  * Tailwind's default theme, referenced and inlined: `text-3xl` compiles to
  * `font-size: 1.875rem` rather than `var(--text-3xl)`. The host's Tailwind only
  * emits the theme variables its own code uses, so the editor cannot rely on them.
+ *
+ * `prefix(tt)` prefixes every utility of this sheet (`tt:flex`, `tt:md:hidden`).
+ * The host loads its own Tailwind utilities in the same `utilities` layer: a bare
+ * `.flex` here would come after the host's `md:hidden` and override it.
  */
-@import "tailwindcss/theme.css" theme(reference inline);
+@import "tailwindcss/theme.css" theme(reference inline) prefix(tt);
 
 /*
  * HeroUI color tokens (`bg-surface` -> `var(--surface)`). These stay CSS
@@ -21,9 +25,8 @@
  * and custom HeroUI themes apply to the editor.
  */
 @import "@heroui/styles/themes/shared/theme.css" theme(reference);
-@import "@heroui/styles/utilities";
 
-/* Generate utilities only for classes used by the library source */
+/* Generate utilities only for the `tt:` classes used by the library source */
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "./components";
 @source "./extensions";
@@ -43,31 +46,31 @@
 }
 
 .bubble-menu {
-  @apply flex items-center h-10 gap-1 p-[3px] border rounded-[15px] bg-background shadow-md outline-0 overflow-hidden z-50;
+  @apply tt:flex tt:items-center tt:h-10 tt:gap-1 tt:p-[3px] tt:border tt:rounded-[15px] tt:bg-background tt:shadow-md tt:outline-0 tt:overflow-hidden tt:z-50;
 }
 
 /* Smoother overlay animations (popover, dropdown, tooltip) */
 .popover[data-entering="true"],
 .dropdown[data-entering="true"],
 .tooltip[data-entering="true"] {
-  @apply duration-200;
+  @apply tt:duration-200;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .popover[data-exiting="true"],
 .dropdown[data-exiting="true"],
 .tooltip[data-exiting="true"] {
-  @apply duration-150;
+  @apply tt:duration-150;
 }
 
 .ProseMirror {
-  @apply w-full max-w-3xl mx-auto px-12 pt-12 pb-48 caret-accent outline-0;
+  @apply tt:w-full tt:max-w-3xl tt:mx-auto tt:px-12 tt:pt-12 tt:pb-48 tt:caret-accent tt:outline-0;
 
   font-family: DM Sans, sans-serif !important;
 
   /* Placeholder styles */
   p {
-    @apply my-2;
+    @apply tt:my-2;
   }
 
   p.is-empty::before {
@@ -80,27 +83,27 @@
 
   /* Heading styles */
   h1 {
-    @apply text-3xl;
+    @apply tt:text-3xl;
   }
 
   h2 {
-    @apply text-2xl;
+    @apply tt:text-2xl;
   }
 
   h3 {
-    @apply text-xl;
+    @apply tt:text-xl;
   }
 
   h4 {
-    @apply text-lg;
+    @apply tt:text-lg;
   }
 
   h5 {
-    @apply text-base;
+    @apply tt:text-base;
   }
 
   h6 {
-    @apply text-sm;
+    @apply tt:text-sm;
   }
 
   h1,
@@ -109,12 +112,12 @@
   h4,
   h5,
   h6 {
-    @apply font-bold my-2;
+    @apply tt:font-bold tt:my-2;
   }
 
   /* List styles */
   input[type="checkbox"] {
-    @apply border-[1.5px] border-foreground/50;
+    @apply tt:border-[1.5px] tt:border-foreground/50;
 
     appearance: none;
     background-color: #fff;
@@ -145,52 +148,52 @@
   }
 
   ol {
-    @apply list-decimal;
+    @apply tt:list-decimal;
   }
 
   ul {
-    @apply list-disc;
+    @apply tt:list-disc;
   }
 
   ul,
   ol {
-    @apply px-8 py-3 first:mt-0 last:mb-0;
+    @apply tt:px-8 tt:py-3 tt:first:mt-0 tt:last:mb-0;
 
     ul,
     ol,
     li {
-      @apply my-1;
+      @apply tt:my-1;
     }
   }
 
   & > ul,
   & > ol {
-    @apply first:mt-0 last:mb-0;
+    @apply tt:first:mt-0 tt:last:mb-0;
   }
 
   ul[data-type='taskList'] {
-    @apply list-none px-4 py-3;
+    @apply tt:list-none tt:px-4 tt:py-3;
 
     p {
-      @apply m-0;
+      @apply tt:m-0;
     }
 
     li {
-      @apply flex;
+      @apply tt:flex;
 
       > label {
-        @apply grow-0 shrink-0 flex-auto mt-0.5 mr-2 select-none;
+        @apply tt:grow-0 tt:shrink-0 tt:flex-auto tt:mt-0.5 tt:mr-2 tt:select-none;
       }
 
       > div {
-        @apply flex-auto;
+        @apply tt:flex-auto;
       }
 
       &[data-checked='true'] {
-        @apply line-through decoration-foreground;
+        @apply tt:line-through tt:decoration-foreground;
 
         p {
-          @apply text-foreground/50;
+          @apply tt:text-foreground/50;
         }
       }
     }
@@ -198,20 +201,20 @@
 
   /* Blockquote styles */
   blockquote {
-    @apply border-l-4 border-l-foreground my-4 pl-4;
+    @apply tt:border-l-4 tt:border-l-foreground tt:my-4 tt:pl-4;
   }
 
   /* CodeBlock and code styles */
   pre {
-    @apply whitespace-pre-wrap my-6 rounded border border-surface bg-neutral-900 dark:bg-neutral-800 p-3 text-neutral-100 caret-neutral-100;
+    @apply tt:whitespace-pre-wrap tt:my-6 tt:rounded tt:border tt:border-surface tt:bg-neutral-900 tt:dark:bg-neutral-800 tt:p-3 tt:text-neutral-100 tt:caret-neutral-100;
 
     code {
-      @apply bg-transparent p-0 text-inherit rounded-none border-none;
+      @apply tt:bg-transparent tt:p-0 tt:text-inherit tt:rounded-none tt:border-none;
     }
   }
 
   code {
-    @apply bg-foreground/10 text-foreground rounded-md text-xs py-1 px-1.5 border
+    @apply tt:bg-foreground/10 tt:text-foreground tt:rounded-md tt:text-xs tt:py-1 tt:px-1.5 tt:border
   }
 
   .hljs-comment,
@@ -268,39 +271,39 @@
 
   /* Horizontal Rule (Divider) styles */
   [data-type='horizontalRule'] {
-    @apply my-1 py-4 transition-all duration-100 ease-in-out cursor-pointer;
+    @apply tt:my-1 tt:py-4 tt:transition-all tt:duration-100 tt:ease-in-out tt:cursor-pointer;
 
     hr {
-      @apply border-0 border-t;
+      @apply tt:border-0 tt:border-t;
     }
   }
 
   /* Table styles */
   .tableWrapper {
-    @apply my-6 overflow-x-auto;
+    @apply tt:my-6 tt:overflow-x-auto;
   }
 
   table {
-    @apply w-full border-collapse;
+    @apply tt:w-full tt:border-collapse;
     table-layout: fixed;
   }
 
   th,
   td {
-    @apply relative min-w-32 border px-3 py-2 align-top;
+    @apply tt:relative tt:min-w-32 tt:border tt:px-3 tt:py-2 tt:align-top;
   }
 
   th {
-    @apply bg-surface-secondary text-left font-semibold;
+    @apply tt:bg-surface-secondary tt:text-left tt:font-semibold;
   }
 
   .selectedCell::after {
-    @apply pointer-events-none absolute inset-0 bg-accent/10;
+    @apply tt:pointer-events-none tt:absolute tt:inset-0 tt:bg-accent/10;
     content: '';
   }
 
   .column-resize-handle {
-    @apply pointer-events-none absolute -right-px top-0 bottom-0 w-0.5 bg-accent;
+    @apply tt:pointer-events-none tt:absolute tt:-right-px tt:top-0 tt:bottom-0 tt:w-0.5 tt:bg-accent;
   }
 
   &.resize-cursor {
@@ -309,38 +312,38 @@
 
   /* Slash command decoration styles */
   .tiptop-slash-highlight {
-    @apply rounded bg-default/65 outline-[5.5px] outline-solid outline-default/65;
+    @apply tt:rounded tt:bg-default/65 tt:outline-[5.5px] tt:outline-solid tt:outline-default/65;
   }
 
   /* Highlight styles */
   mark {
-    @apply rounded-md decoration-clone text-inherit px-1 py-0.5;
+    @apply tt:rounded-md tt:decoration-clone tt:text-inherit tt:px-1 tt:py-0.5;
   }
 
 
   /* Link styles */
   a {
-    @apply text-accent cursor-pointer underline;
+    @apply tt:text-accent tt:cursor-pointer tt:underline;
   }
 
   /* Image Node View styles */
   .node-imageUploader {
-    @apply my-8
+    @apply tt:my-8
   }
 
   /* ── Inline comment mark ─────────────────────────────────────────────── */
   .tiptop-comment {
-    @apply bg-warning/20 border-b-2 border-warning rounded-sm cursor-pointer;
+    @apply tt:bg-warning/20 tt:border-b-2 tt:border-warning tt:rounded-sm tt:cursor-pointer;
     transition: background-color 0.15s;
   }
 
   .tiptop-comment:hover {
-    @apply bg-warning/35;
+    @apply tt:bg-warning/35;
   }
 
   /* ── Node (block) comment decoration ────────────────────────────────── */
   .tiptop-node-comment {
-    @apply border-l-4 border-warning relative;
+    @apply tt:border-l-4 tt:border-warning tt:relative;
     padding-left: 0.75rem;
   }
 }
@@ -365,13 +368,13 @@
 } */
 
 .ProseMirror ::selection {
-  @apply bg-accent-soft dark:bg-cyan-700;
+  @apply tt:bg-accent-soft tt:dark:bg-cyan-700;
 }
 
 .ProseMirror-selectednode {
-  @apply bg-accent-soft dark:bg-cyan-700 rounded-lg !outline-none;
+  @apply tt:bg-accent-soft tt:dark:bg-cyan-700 tt:rounded-lg tt:outline-none!;
 }
 
 .tiptop-editor-no-padding .ProseMirror {
-  @apply px-0 pt-0 pb-0;
+  @apply tt:px-0 tt:pt-0 tt:pb-0;
 }

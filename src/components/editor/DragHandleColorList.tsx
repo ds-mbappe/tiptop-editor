@@ -38,7 +38,7 @@ const DragHandleColorList = ({ editor, onCloseMenu }: { editor: Editor, onCloseM
                 key={`${section.key}_${el.hsl}`}
                 id={`${section.key}_${el.hsl}`}
                 textValue={el.tooltipText}
-                className='text-muted hover:text-foreground outline-none'
+                className='tt:text-muted tt:hover:text-foreground tt:outline-none'
               >
                 <ColorIcon buttonType={section.buttonType} color={el.color} bgColor={el.bgColor} />
                 <Label>{el.tooltipText}</Label>

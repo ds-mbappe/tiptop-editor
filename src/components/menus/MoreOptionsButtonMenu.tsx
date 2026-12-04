@@ -92,16 +92,16 @@ const MoreOptionsButtonMenu = ({ editor }: MoreOptionsButtonMenuProps) => {
           isIconOnly
           isDisabled={false}
           aria-label="More options"
-          className="text-muted hover:text-foreground
-            data-[active=true]:bg-default/45 data-[active=true]:text-accent
-            data-[active=true]:hover:bg-default/45 data-[active=true]:hover:text-foreground"
+          className="tt:text-muted tt:hover:text-foreground
+            tt:data-[active=true]:bg-default/45 tt:data-[active=true]:text-accent
+            tt:data-[active=true]:hover:bg-default/45 tt:data-[active=true]:hover:text-foreground"
         >
           <Icon name="EllipsisVertical" />
         </Button>
 
         <Popover.Content placement="bottom">
-          <Popover.Dialog className="p-1.5">
-            <div className="flex h-8 items-center gap-1.5">
+          <Popover.Dialog className="tt:p-1.5">
+            <div className="tt:flex tt:h-8 tt:items-center tt:gap-1.5">
               {scriptButtons.map(btn => (
                 <EditorButton
                   key={btn.key}
@@ -116,7 +116,7 @@ const MoreOptionsButtonMenu = ({ editor }: MoreOptionsButtonMenuProps) => {
               ))}
 
               {scriptButtons.length > 0 && alignButtons.length > 0 && (
-                <Separator orientation="vertical" className="h-6" />
+                <Separator orientation="vertical" className="tt:h-6" />
               )}
 
               {alignButtons.map(btn => (

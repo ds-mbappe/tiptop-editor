@@ -40,7 +40,7 @@ const EditorButton = ({
       variant={variant}
       isIconOnly={isIconOnly}
       isDisabled={isDisabled}
-      className='text-muted hover:text-foreground data-[active=true]:bg-default/45 data-[active=true]:text-accent data-[active=true]:hover:bg-default/45 data-[active=true]:hover:text-foreground'
+      className='tt:text-muted tt:hover:text-foreground tt:data-[active=true]:bg-default/45 tt:data-[active=true]:text-accent tt:data-[active=true]:hover:bg-default/45 tt:data-[active=true]:hover:text-foreground'
       onPress={handlePress}
     >
       {isIconOnly

@@ -112,7 +112,7 @@ const ImageUploaderView = (props: NodeViewProps) => {
       data-drag-handle
       data-uploading={uploading}
       data-type="image-uploader"
-      className='w-full h-full rounded-lg'
+      className='tt:w-full tt:h-full tt:rounded-lg'
       onDrop={(!uploading && !src) ? handleDrop : undefined}
       onDragOver={(!uploading && !src) ? handleDragOver : undefined}
       onDragEnter={(!uploading && !src) ? handleDragEnter : undefined}
@@ -120,9 +120,9 @@ const ImageUploaderView = (props: NodeViewProps) => {
     >
       <div
         className={cn(
-          isDragging ? 'bg-accent-soft' : ' bg-background',
-          selectMedia ? 'border border-dashed px-6 py-8' : '',
-          'w-full h-full flex flex-col rounded-lg text-center cursor-pointer relative overflow-hidden transition-all'
+          isDragging ? 'tt:bg-accent-soft' : ' tt:bg-background',
+          selectMedia ? 'tt:border tt:border-dashed tt:px-6 tt:py-8' : '',
+          'tt:w-full tt:h-full tt:flex tt:flex-col tt:rounded-lg tt:text-center tt:cursor-pointer tt:relative tt:overflow-hidden tt:transition-all'
         )}
         draggable={false}
         contentEditable={false}
@@ -136,23 +136,23 @@ const ImageUploaderView = (props: NodeViewProps) => {
         />
 
         {selectMedia && !uploading && (
-          <div onClick={handleClick} className='flex flex-col gap-2 items-center justify-center'>
+          <div onClick={handleClick} className='tt:flex tt:flex-col tt:gap-2 tt:items-center tt:justify-center'>
             <div>
               <Icon
                 name='File'
-                className='w-14 h-14'
+                className='tt:w-14 tt:h-14'
               />
             </div>
 
-            <div className='flex flex-col items-center justify-center gap-1'>
-              <span className='text-foreground-700 font-normal text-sm'>
-                <span className='underline'>
+            <div className='tt:flex tt:flex-col tt:items-center tt:justify-center tt:gap-1'>
+              <span className='tt:text-foreground-700 tt:font-normal tt:text-sm'>
+                <span className='tt:underline'>
                   {'Click to upload '}
                 </span>
                 {'or drag and drop'}
               </span>
 
-              <span className='text-foreground-400 font-medium text-xs'>
+              <span className='tt:text-foreground-400 tt:font-medium tt:text-xs'>
                 {'Maximum file size 5MB.'}
               </span>
             </div>
@@ -160,9 +160,9 @@ const ImageUploaderView = (props: NodeViewProps) => {
         )}
 
         {uploading && (
-          <div className="w-full flex justify-between items-center gap-5 border p-4 overflow-hidden rounded-lg relative">
+          <div className="tt:w-full tt:flex tt:justify-between tt:items-center tt:gap-5 tt:border tt:p-4 tt:overflow-hidden tt:rounded-lg tt:relative">
             <div
-              className='h-full bg-accent-soft dark:bg-accent/20 absolute top-0 left-0 z-0 transition-all'
+              className='tt:h-full tt:bg-accent-soft tt:dark:bg-accent/20 tt:absolute tt:top-0 tt:left-0 tt:z-0 tt:transition-all'
               style={{
                 width: `${progress}%`
               }}
@@ -170,24 +170,24 @@ const ImageUploaderView = (props: NodeViewProps) => {
 
             </div>
 
-            <div className='w-full flex items-center gap-3 z-1'>
-              <div className='w-[46px] h-10 flex items-center justify-center bg-accent dark:bg-foreground rounded-lg'>
-                <Icon name='CloudUpload' className='text-background w-6 h-6' />
+            <div className='tt:w-full tt:flex tt:items-center tt:gap-3 tt:z-1'>
+              <div className='tt:w-[46px] tt:h-10 tt:flex tt:items-center tt:justify-center tt:bg-accent tt:dark:bg-foreground tt:rounded-lg'>
+                <Icon name='CloudUpload' className='tt:text-background tt:w-6 tt:h-6' />
               </div>
 
-              <div className='w-full flex flex-col items-start gap-1'>
-                <span className='text-sm text-foreground'>
+              <div className='tt:w-full tt:flex tt:flex-col tt:items-start tt:gap-1'>
+                <span className='tt:text-sm tt:text-foreground'>
                   {name ? name?.toLowerCase() : selectedFile.current?.name.toLowerCase()}
                 </span>
 
-                <span className='text-sm text-foreground-500'>
+                <span className='tt:text-sm tt:text-foreground-500'>
                   {size ? (size / (1024 * 1024)).toFixed(2) : selectedFile.current?.size ? (selectedFile.current.size / (1024 * 1024)).toFixed(2) : '0.00'} MB
                 </span>
               </div>
             </div>
 
-            <div className='flex items-center gap-3 z-1'>
-              <span className='text-sm text-accent'>
+            <div className='tt:flex tt:items-center tt:gap-3 tt:z-1'>
+              <span className='tt:text-sm tt:text-accent'>
                 {progress}%
               </span>
 
@@ -204,13 +204,13 @@ const ImageUploaderView = (props: NodeViewProps) => {
         )}
 
         {!uploading && src && (
-          <div className="uploaded-image w-full pointer-events-none">
+          <div className="uploaded-image tt:w-full tt:pointer-events-none">
             <img
               src={src}
               alt="Uploaded"
               draggable={false}
               style={{ maxWidth: '100%' }}
-              className='h-[350px] rounded-lg pointer-events-none select-none'
+              className='tt:h-[350px] tt:rounded-lg tt:pointer-events-none tt:select-none'
             />
           </div>
         )}
