@@ -3,7 +3,7 @@ import { NodeViewWrapper } from '@tiptap/react'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../../components/ui/Icon'
 import { Button, cn } from '@heroui/react'
-import { showToast } from '../../helpers'
+import { formatMegabytes, showToast } from '../../helpers'
 
 const ImageUploaderView = (props: NodeViewProps) => {
   const dragCounter = useRef<number>(0);
@@ -18,7 +18,7 @@ const ImageUploaderView = (props: NodeViewProps) => {
     | undefined
   const allowedMimeTypes = uploaderOptions?.allowedMimeTypes ?? ['image/png', 'image/jpeg', 'image/jpg']
   const maxFileSize = uploaderOptions?.maxFileSize ?? 5 * 1024 * 1024
-  const maxSizeLabel = `${Math.round((maxFileSize / (1024 * 1024)) * 10) / 10}MB`
+  const maxSizeLabel = formatMegabytes(maxFileSize)
   const { uploading, src, failed, progress, selectMedia, id, errorMessage, name, size } = node.attrs
 
   const handleClick = () => {
