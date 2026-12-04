@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- Nothing yet.
+### Fixed
+
+- The drag handle no longer re-registers its plugin on every render. Re-registering rebuilt every plugin view, which closed the `/` and `:` suggestion menus as they opened whenever the editor re-rendered (typing in a controlled parent, for example).
+- Tests run on a fresh install: jsdom gets `CSS.escape`, which recent `react-aria` versions call.
 
 ## 4.1.0 - 2026-12-02
 
