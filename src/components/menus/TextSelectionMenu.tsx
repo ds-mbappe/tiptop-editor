@@ -6,7 +6,7 @@ import LinkButtonMenu from './LinkButtonMenu';
 import ColorButtonMenu from './ColorButtonMenu';
 import MoreOptionsButtonMenu from './MoreOptionsButtonMenu';
 import TableButtonMenu from './TableButtonMenu';
-import { icons } from 'lucide-react';
+import type { icons } from 'lucide-react';
 import { hasTextNodeInSelection, isForbiddenNodeSelected, isTextSelected } from '../../helpers';
 import { TextSelectionMenuProps } from '../../types';
 import { getAvailableColorSections, hasExtension } from '../editor/availability';

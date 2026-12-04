@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-- Nothing yet.
+### Changed
+
+- **Smaller bundles: lucide icons and lowlight languages are no longer imported whole.** The editor imported `icons` (every lucide icon) and lowlight's `all` languages, which bundlers cannot tree-shake. In one consumer app the editor chunk drops from 850 KB to 495 KB gzipped.
+  - The icons the editor's own menus use are imported one by one. Any other lucide name (a custom slash command's `icon: 'Megaphone'`, say) still works: it loads on demand through `lucide-react/dynamic`.
+  - **Code blocks highlight lowlight's `common` languages (about 35) by default instead of all of them.** For every language, pass your own instance: `builtInExtensions: { codeBlock: { lowlight: createLowlight(all) } }`.
+- Tests run on a fresh install: jsdom gets `CSS.escape`, which recent `react-aria` versions call.
 
 ## 4.1.1 - 2026-12-04
 
