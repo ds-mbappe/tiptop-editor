@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
-import { applyTargetedUpdate, applyTargetedUpdates, getDocumentMap, getValueAtPath } from './helpers'
+import { applyTargetedUpdate, applyTargetedUpdates, formatMegabytes, getDocumentMap, getValueAtPath } from './helpers'
 
 let editor: Editor | null = null
 
@@ -167,5 +167,13 @@ describe('getValueAtPath', () => {
   it('returns undefined for missing segments', () => {
     expect(getValueAtPath(source, 'data.missing.url')).toBeUndefined()
     expect(getValueAtPath(source, 'list.0.nope')).toBeUndefined()
+  })
+})
+
+describe('formatMegabytes', () => {
+  it('drops trailing zeros and keeps the requested decimals', () => {
+    expect(formatMegabytes(5 * 1024 * 1024)).toBe('5MB')
+    expect(formatMegabytes(512 * 1024)).toBe('0.5MB')
+    expect(formatMegabytes(5.04 * 1024 * 1024, 2)).toBe('5.04MB')
   })
 })

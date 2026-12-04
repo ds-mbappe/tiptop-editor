@@ -1,6 +1,6 @@
 import { Editor, Extension } from '@tiptap/core'
 import FileHandler from '@tiptap/extension-file-handler'
-import { generateUniqueId, getValueAtPath, showToast, updateNodeByPos, uploadWithProgress } from '../../helpers'
+import { formatMegabytes, generateUniqueId, getValueAtPath, showToast, updateNodeByPos, uploadWithProgress } from '../../helpers'
 import { ImageUploaderExtensionOptions, ImageUploaderExtensionStorage } from '../../types'
 
 declare module '@tiptap/core' {
@@ -11,6 +11,12 @@ declare module '@tiptap/core' {
     }
   }
 }
+
+/** Image types FileHandler passes on to the uploader, which checks them against `allowedMimeTypes`. */
+const IMAGE_MIME_TYPES = [
+  'image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp', 'image/avif', 'image/svg+xml',
+  'image/bmp', 'image/tiff', 'image/heic', 'image/heif', 'image/x-icon', 'image/vnd.microsoft.icon',
+]
 
 export const ImageUploaderExtension = Extension.create<ImageUploaderExtensionOptions, ImageUploaderExtensionStorage>({
   name: 'imageUploaderExtension',
@@ -28,9 +34,10 @@ export const ImageUploaderExtension = Extension.create<ImageUploaderExtensionOpt
   addExtensions() {
     return [
       FileHandler.configure({
-        allowedMimeTypes: this.options.allowedMimeTypes,
-        // Comment this for now, because there are a lot of edge cases
-        // that I have not yet accounted for
+        // FileHandler silently drops files outside this list, so it takes every common image type:
+        // uploadImageFromFile then refuses the ones not in `allowedMimeTypes` with a message.
+        // Other files (a PDF, say) still fall through to the browser.
+        allowedMimeTypes: [...new Set([...IMAGE_MIME_TYPES, ...(this.options.allowedMimeTypes ?? [])])],
         // A dropped image lands where it was dropped, a pasted one at the cursor; each gets its own
         // uploader block, which shows the progress and then the image.
         onDrop: (editor, files, pos) => {
@@ -61,10 +68,8 @@ export const ImageUploaderExtension = Extension.create<ImageUploaderExtensionOpt
 
         if (!allowedMimeTypes?.includes(file.type)) {
           errorMessage = `Unsupported file type: ${file.type}`
-        } else if (file.size >= maxFileSize) {
-          const maxSizeMB = Math.round(maxFileSize / (1024 * 1024))
-          const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2)
-          errorMessage = `File too large: ${fileSizeMB}MB. Maximum size is ${maxSizeMB}MB.`
+        } else if (file.size > maxFileSize) {
+          errorMessage = `File too large: ${formatMegabytes(file.size, 2)}. Maximum size is ${formatMegabytes(maxFileSize)}.`
         }
         
         if (errorMessage) {

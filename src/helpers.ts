@@ -478,6 +478,10 @@ export const getValueAtPath = (source: Record<string, unknown>, path: string | s
   }, source)
 }
 
+/** A size in bytes as megabytes, without trailing zeros: `5MB`, `0.5MB`, `5.04MB`. */
+export const formatMegabytes = (bytes: number, decimals = 1) =>
+  `${Number((bytes / (1024 * 1024)).toFixed(decimals))}MB`
+
 export const generateUniqueId = () => {
   return `upload-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`
 }

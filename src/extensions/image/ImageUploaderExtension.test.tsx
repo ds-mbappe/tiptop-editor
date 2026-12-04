@@ -1,10 +1,19 @@
 import { cleanup, render, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Editor } from '@tiptap/react'
 import TiptopEditor from '../../components/editor/TiptopEditor'
 import type { TiptopEditorHandle, TiptopEditorOptions } from '../../types'
 
-afterEach(cleanup)
+const toastDanger = vi.hoisted(() => vi.fn())
+vi.mock('@heroui/react', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@heroui/react')>()
+  return { ...actual, toast: Object.assign(actual.toast, { danger: toastDanger }) }
+})
+
+afterEach(() => {
+  cleanup()
+  toastDanger.mockClear()
+})
 
 const renderEditor = async (editorOptions: TiptopEditorOptions = {}) => {
   const ref: { current: TiptopEditorHandle | null } = { current: null }
@@ -20,6 +29,7 @@ const fileHandler = (editor: Editor) =>
   editor.extensionManager.extensions.find((extension) => extension.name === 'fileHandler')!.options as {
     onPaste: (editor: Editor, files: File[]) => boolean
     onDrop: (editor: Editor, files: File[], pos: number) => boolean
+    allowedMimeTypes: string[]
   }
 
 const uploaders = (editor: Editor) => {
@@ -31,6 +41,7 @@ const uploaders = (editor: Editor) => {
 }
 
 const png = (bytes = 10) => new File([new Uint8Array(bytes)], 'pixel.png', { type: 'image/png' })
+const webp = () => new File([new Uint8Array(10)], 'pixel.webp', { type: 'image/webp' })
 
 describe('image upload limits', () => {
   it('keeps 5 MB and PNG/JPEG by default', async () => {
@@ -60,9 +71,31 @@ describe('pasting and dropping images', () => {
     expect(editor.state.doc.firstChild?.type.name).toBe('imageUploader')
   })
 
-  it('a file over the limit adds no block', async () => {
-    const editor = await renderEditor({ imgUploadMaxSize: 5 })
-    fileHandler(editor).onPaste(editor, [png(10)])
+  it('a file over the limit adds no block and says why, with the same size as the hint', async () => {
+    const editor = await renderEditor({ imgUploadMaxSize: 512 * 1024 })
+    fileHandler(editor).onPaste(editor, [png(600 * 1024)])
     expect(uploaders(editor)).toHaveLength(0)
+    expect(toastDanger).toHaveBeenCalledWith('Error', { description: 'File too large: 0.59MB. Maximum size is 0.5MB.' })
+  })
+
+  it('accepts a file exactly at the limit', async () => {
+    const editor = await renderEditor({ imgUploadMaxSize: 10 })
+    fileHandler(editor).onPaste(editor, [png(10)])
+    expect(uploaders(editor)).toHaveLength(1)
+  })
+
+  it('reaches the uploader with an image type that is not allowed, which refuses it with a message', async () => {
+    const editor = await renderEditor()
+    // FileHandler would drop it silently if its own list held only the allowed types
+    expect(fileHandler(editor).allowedMimeTypes).toContain('image/webp')
+    fileHandler(editor).onPaste(editor, [webp()])
+    expect(uploaders(editor)).toHaveLength(0)
+    expect(toastDanger).toHaveBeenCalledWith('Error', { description: 'Unsupported file type: image/webp' })
+  })
+
+  it('leaves files that are not images to the browser', async () => {
+    const editor = await renderEditor({ imgUploadMimeTypes: ['image/png', 'image/x-custom'] })
+    expect(fileHandler(editor).allowedMimeTypes).not.toContain('application/pdf')
+    expect(fileHandler(editor).allowedMimeTypes).toContain('image/x-custom')
   })
 })

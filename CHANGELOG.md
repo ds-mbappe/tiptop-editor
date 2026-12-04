@@ -9,6 +9,8 @@
 ### Fixed
 
 - **Pasting or dropping an image into the text did nothing.** A pasted image now gets an upload block at the cursor, and a dropped one where it is dropped, each uploading with its progress, within the configured limits.
+- **An image of a type that isn't accepted is refused with a message** when pasted or dropped, instead of being ignored.
+- **The size limit reads the same everywhere:** the upload block's hint and the "file too large" message both show it with one decimal (`0.5MB` rather than `1MB`), and a file exactly at the limit is accepted.
 
 ## 4.1.1 - 2026-12-04
 
